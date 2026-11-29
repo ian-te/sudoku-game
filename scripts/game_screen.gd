@@ -139,7 +139,9 @@ func _layout() -> void:
 		board.position = Vector2(x0, (h - bs) / 2.0)
 		board.size = Vector2(bs, bs)
 		var px := x0 + bs + 24.0
-		var top := board.position.y
+		var cell := minf(minf((pw - 2.0 * gap) / 3.0, (bs - 56.0 - 58.0 - 14.0 - 2.0 * gap) / 3.0), 96.0)
+		var block := 56.0 + 58.0 + 14.0 + 3.0 * cell + 2.0 * gap
+		var top := board.position.y + (bs - block) / 2.0
 		_place_top(px, top, pw)
 		var tools_y := top + 56.0
 		var tool_w := (pw - 3.0 * gap) / 4.0
@@ -147,14 +149,13 @@ func _layout() -> void:
 			_tools[i].position = Vector2(px + i * (tool_w + gap), tools_y)
 			_tools[i].size = Vector2(tool_w, 58.0)
 		var pad_y := tools_y + 58.0 + 14.0
-		var cell := minf(minf((pw - 2.0 * gap) / 3.0, (top + bs - pad_y - 2.0 * gap) / 3.0), 96.0)
 		var pad_x := px + (pw - 3.0 * cell - 2.0 * gap) / 2.0
 		for i in 9:
 			@warning_ignore("integer_division")
 			_pad[i].position = Vector2(pad_x + (i % 3) * (cell + gap), pad_y + (i / 3) * (cell + gap))
 			_pad[i].size = Vector2(cell, cell)
 		_sheet.position = Vector2(px, tools_y)
-		_sheet.size = Vector2(pw, top + bs - tools_y)
+		_sheet.size = Vector2(pw, maxf(block - 56.0, 240.0))
 	else:
 		var cw := minf(w - 2.0 * m, 560.0)
 		var tools_h := 58.0
