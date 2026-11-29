@@ -1,7 +1,8 @@
 extends RefCounted
 ## Screenshots of the screens with made-up progress, for looking at the design:
 ## godot --path . --resolution 800x1600 -- --shot=game_hint --out=/tmp/a.png [--dark] [--lang=ru]
-## Shots: home levels random lessons stats settings lesson game game_notes game_hint game_chain win
+## Shots: home levels random lessons stats settings lesson lesson_rules lesson_notes lesson_pointing lesson_xwing
+## game game_notes game_hint game_chain win
 
 static func run(main: Node, shot: String, args: Array) -> void:
 	var out := "shot.png"
@@ -48,8 +49,8 @@ static func run(main: Node, shot: String, args: Array) -> void:
 			await main.get_tree().process_frame
 			for k in 3:
 				main._screen._on_next()
-		"lesson_xwing":
-			main.go("lesson", {"id": "xwing"})
+		"lesson_xwing", "lesson_notes", "lesson_rules", "lesson_pointing":
+			main.go("lesson", {"id": shot.trim_prefix("lesson_")})
 			await main.get_tree().process_frame
 			main._screen._on_next()
 		_:

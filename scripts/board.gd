@@ -225,10 +225,15 @@ func _draw() -> void:
 					var struck := from_hint and int(elim_cells.get(i, 0)) & (1 << (d - 1)) != 0
 					if struck:
 						ncol = UI.col("err")
-					elif d == focus:
+					elif d == focus and not from_hint:
 						ncol = UI.col("user")
-					draw_string(UI.font(900) if d == focus or from_hint else f_note, Vector2(c.x - sub.x / 2.0, c.y + nbase),
-						str(d), HORIZONTAL_ALIGNMENT_CENTER, sub.x, fs_note, ncol)
+					var nfs := int(fs_note * 1.2) if from_hint else fs_note
+					if from_hint and Sudoku.POP[mask] == 1:   # one candidate shown: large, in the middle
+						c = inner.get_center()
+						nfs = int(cs * 0.44)
+						nbase = (f_note.get_ascent(nfs) - f_note.get_descent(nfs)) / 2.4
+					draw_string(UI.font(900) if d == focus or from_hint else f_note, Vector2(c.x - cs / 2.0, c.y + nbase * (1.2 if from_hint else 1.0)),
+						str(d), HORIZONTAL_ALIGNMENT_CENTER, cs, nfs, ncol)
 					if struck:
-						draw_line(c + Vector2(-sub.x * 0.38, sub.y * 0.36), c + Vector2(sub.x * 0.38, -sub.y * 0.36),
-							ncol, maxf(1.0, cs * 0.022), true)
+						draw_line(c + Vector2(-sub.x * 0.42, sub.y * 0.4), c + Vector2(sub.x * 0.42, -sub.y * 0.4),
+							Color(ncol, 0.75), maxf(1.0, cs * 0.02), true)
