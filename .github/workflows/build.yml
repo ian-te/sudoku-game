@@ -1,0 +1,260 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Release version, e.g. 0.2.0: tag v0.2.0, GitHub release and TestFlight upload (empty: just build and upload)"
+        type: string
+        default: ""
+      only_ios:
+        description: "Only the iPhone/iPad TestFlight job (skip the Linux self-test and web build)"
+        type: boolean
+        default: false
+
+env:
+  GODOT_VERSION: "4.5.1"
+  # One version everywhere (tools/ci/set_version.sh): the iOS build, the tag and
+  # release, and the game's settings all show the same one. A manual run with
+  # "release" 1.2.3 or a pushed tag v1.2.3 is 1.2.3; every other build is
+  # <series>.<run number>, the series being config/version in project.godot.
+  # The run number is the build number.
+
+jobs:
+  build:
+    if: ${{ !inputs.only_ios }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write   # tags and releases
+    steps:
+      - name: Check the release version
+        if: inputs.release != ''
+        env:
+          REL: ${{ inputs.release }}
+        run: |
+          [[ "$REL" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::release must look like 0.2.0, got '$REL'"; exit 1; }
+
+      - uses: actions/checkout@v4
+
+      - name: Set the version
+        env:
+          REL: ${{ inputs.release }}
+        run: tools/ci/set_version.sh
+
+      - name: Cache Godot and export templates
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-web
+
+      - name: Download Godot
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          V=${GODOT_VERSION}
+          BASE=https://github.com/godotengine/godot/releases/download/${V}-stable
+          mkdir -p ~/godot && cd ~/godot
+          curl -sSfL -o godot.zip "$BASE/Godot_v${V}-stable_linux.x86_64.zip"
+          unzip -q godot.zip && mv "Godot_v${V}-stable_linux.x86_64" godot && rm godot.zip
+          curl -sSfL -o templates.tpz "$BASE/Godot_v${V}-stable_export_templates.tpz"
+          unzip -q templates.tpz 'templates/web_nothreads_*' 'templates/version.txt'
+          rm templates.tpz
+
+      - name: Set up Godot
+        run: |
+          set -euo pipefail
+          T=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p "$T"
+          cp ~/godot/templates/* "$T/"
+          echo "GODOT=$HOME/godot/godot" >> "$GITHUB_ENV"
+
+      - name: Import project
+        run: $GODOT --headless --path . --import
+
+      - name: Self-test (every level has one solution and fits its difficulty; hints solve whole puzzles)
+        run: $GODOT --headless --path . -- --selftest
+
+      - name: Export web
+        run: |
+          mkdir -p build/web
+          $GODOT --headless --path . --export-release "Web" build/web/index.html
+          test -s build/web/index.wasm
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sudoku-web
+          path: build/web
+
+      - name: Release for tags (or a manual run with a release version)
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release != '')
+        run: |
+          set -euo pipefail
+          TAG="v${VERSION}"
+          cd build && rm -f sudoku-web.zip && (cd web && zip -qr ../sudoku-web.zip .)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" sudoku-web.zip --clobber
+          else
+            gh release create "$TAG" sudoku-web.zip --target "$GITHUB_SHA" --title "Sudoku ${TAG#v}" --generate-notes
+          fi
+          echo "::notice::release $TAG"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+
+  # Publish the web build to Cloudflare Workers on every push to main (and on a
+  # manual run on main). Needs the repository secrets CLOUDFLARE_API_TOKEN
+  # (permission: Workers Scripts edit) and CLOUDFLARE_ACCOUNT_ID; without them the
+  # job just says so.
+  deploy-web:
+    needs: build
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Skip without Cloudflare secrets
+        if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
+        run: echo "::notice::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID not set, skipping the web deploy"
+
+      - uses: actions/download-artifact@v4
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        with:
+          name: sudoku-web
+          path: build/web
+
+      - name: Prepare files (gzip the engine, drop .import files, check sizes)
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        run: deploy/cloudflare/prepare.sh build/web
+
+      - name: Deploy to Cloudflare Workers
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: deploy/cloudflare
+          wranglerVersion: "4.158.0"
+          command: deploy
+
+  # Build the iPhone/iPad app on a Mac runner and upload it to TestFlight. Needs the
+  # repository secrets APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 (the
+  # App Store Connect API key, the whole .p8 file); without them the job just says
+  # so. Runs once the self-test has passed, for a pushed tag v0.2.0 or a manual run
+  # (with "release" 0.2.0 it also makes the tag and GitHub release; without, the
+  # version is <series>.<run number>). Not on every push to main.
+  ios-testflight:
+    needs: build
+    if: >-
+      always() && (needs.build.result == 'success' || needs.build.result == 'skipped') &&
+      (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch')
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      BUNDLE_ID: xyz.iante.sudoku
+    steps:
+      - name: Skip without Apple secrets
+        id: gate
+        run: |
+          if [ -z "$APPLE_TEAM_ID" ] || [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$ASC_KEY_P8" ]; then
+            echo "::notice::APPLE_TEAM_ID / ASC_* secrets not set, skipping the TestFlight build"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
+
+      - name: Use the newest Xcode
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          sudo xcode-select -s "$X/Contents/Developer"
+          xcodebuild -version
+
+      - name: Download Godot and the iOS template
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          V=${GODOT_VERSION}
+          BASE=https://github.com/godotengine/godot/releases/download/${V}-stable
+          mkdir -p ~/godot && cd ~/godot
+          curl -sSfL -o godot.zip "$BASE/Godot_v${V}-stable_macos.universal.zip"
+          unzip -q godot.zip
+          curl -sSfL -o templates.tpz "$BASE/Godot_v${V}-stable_export_templates.tpz"
+          T="$HOME/Library/Application Support/Godot/export_templates/${V}.stable"
+          mkdir -p "$T"
+          unzip -q -o templates.tpz 'templates/ios.zip' 'templates/version.txt' -d tpl
+          cp tpl/templates/* "$T/"
+          echo "GODOT=$HOME/godot/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+
+      - name: Export the Xcode project
+        if: steps.gate.outputs.run == 'true'
+        env:
+          REL: ${{ inputs.release }}
+        run: |
+          set -euo pipefail
+          sed -i '' "s/^application\/app_store_team_id=.*/application\/app_store_team_id=\"$APPLE_TEAM_ID\"/" export_presets.cfg
+          # the same version as the release (what testers see), and the run number
+          # as the build number
+          tools/ci/set_version.sh
+          grep -E '^application/(short_version|version)=' export_presets.cfg
+          "$GODOT" --headless --path . --import >/dev/null 2>&1 || true
+          mkdir -p build/ios
+          "$GODOT" --headless --path . --export-release "iOS" build/ios/sudoku.ipa
+          test -d build/ios/sudoku.xcodeproj
+
+      # Every fresh runner gets a new Apple Development certificate from automatic
+      # signing; they pile up to Apple's limit and the archive fails. Revoke those
+      # earlier runs left (only the ones the API key made), and this run's afterwards.
+      - name: Revoke development certificates left by earlier runs
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          python3 -m pip install --quiet --break-system-packages pyjwt cryptography || python3 -m pip install --quiet pyjwt cryptography
+          python3 tools/ci/asc_certs.py --revoke
+
+      - name: Archive and upload to TestFlight
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          KEY="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+          printf '%s' "$ASC_KEY_P8" > "$KEY"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" \
+                -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+            <key>signingStyle</key><string>automatic</string>
+          </dict></plist>
+          PLIST
+          sed -i '' 's/^ *//' "$RUNNER_TEMP/export.plist"
+          # the build number must grow with every upload
+          xcodebuild -project build/ios/sudoku.xcodeproj -scheme sudoku -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/ios/sudoku.xcarchive \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            CODE_SIGN_IDENTITY="Apple Development" CURRENT_PROJECT_VERSION="$BUILD" "${AUTH[@]}" archive
+          xcodebuild -exportArchive -archivePath build/ios/sudoku.xcarchive \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath build/ios/out "${AUTH[@]}"
+
+      - name: Revoke this run's development certificate
+        if: always() && steps.gate.outputs.run == 'true'
+        run: python3 tools/ci/asc_certs.py --revoke

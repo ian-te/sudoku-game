@@ -1,0 +1,16 @@
+// Sudoku on Cloudflare Workers: static files plus a tiny Worker that serves
+// the gzipped engine (index.wasm is over the 25 MiB per-file limit).
+// Build the public/ folder with ./deploy.sh, which also runs `wrangler deploy`.
+{
+  "name": "sudoku-game",
+  "main": "worker.js",
+  "compatibility_date": "2025-09-01",
+  // Served at the account's workers.dev address. For a custom domain add, e.g.:
+  // "routes": [{ "pattern": "sudoku.example.com", "custom_domain": true }],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "none"
+  },
+  "observability": { "enabled": true }
+}
