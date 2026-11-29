@@ -83,10 +83,10 @@ static func _explain(s: Dictionary, after: bool) -> Dictionary:
 			if after:
 				hl["cand"] = _masked(s.cand, [s.digit])
 				hl["cells"] = Array(Sudoku.HOUSES[s.house]).filter(func(i: int) -> bool: return i != s.cell and s.cand[i] != 0)
-			return _page(title, pre + T.t("hint.1." + kind(s.house), a), hl)
+			return _page(title, pre + (T.t("hint.1.after", a) if after else T.t("hint.1." + kind(s.house), a)), hl)
 		Sudoku.T_NAKED_SINGLE:
 			var hl := {"house": Array(Sudoku.PEERS[s.cell]), "target": s.cell}
-			return _page(title, pre + T.t("hint.2", a), hl)
+			return _page(title, pre + T.t("hint.2.after" if after else "hint.2", a), hl)
 		Sudoku.T_POINTING:
 			return _page(title, T.t("hint.3." + kind(s.house2), a), {"house": Array(Sudoku.HOUSES[s.house]) + Array(Sudoku.HOUSES[s.house2]),
 				"cells": s.cells, "digit": a.d, "cand": _masked(s.cand, s.digits), "elim": s.elim})
