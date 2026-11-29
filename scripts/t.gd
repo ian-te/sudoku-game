@@ -11,6 +11,7 @@ const S := {
 	"level": ["{diff} {n}", "{diff} {n}"],
 	"random.title": ["Random game", "Случайная игра"],
 	"random.name": ["{diff} · random", "{diff} · случайная"],
+	"random.new": ["New game", "Новая игра"],
 	"random.sub": ["A fresh puzzle every time. Pick how hard.", "Каждый раз новая головоломка. Выбери сложность."],
 	"home.continue": ["Continue · {name}", "Продолжить · {name}"],
 	"home.play": ["Play · {name}", "Играть · {name}"],

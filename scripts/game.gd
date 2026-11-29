@@ -2,7 +2,7 @@ class_name Game
 extends RefCounted
 ## One game in progress: the puzzle, the player's digits and notes, undo, counters.
 
-var key := ""                      # "easy:12", or "random" for a random game
+var key := ""                      # "easy:12", or "random:easy" for a random game
 var diff := 0
 var level := 0                     # 1-based; 0 for a random game
 var given := PackedInt32Array()
@@ -14,6 +14,8 @@ var mistakes := 0
 var hints := 0
 var seconds := 0.0
 var done := false
+var failed := false                # ended by three mistakes
+var result := {}                   # what main.finish returned, once solved
 
 
 static func create(k: String, d: int, lv: int, puzzle: PackedInt32Array) -> Game:
@@ -88,6 +90,16 @@ func empty_count() -> int:
 
 func is_complete() -> bool:
 	return grid == solution
+
+
+## Full, with no digit twice (what "done" looks like when mistakes are not checked).
+func house_filled(h: int) -> bool:
+	var seen := 0
+	for i in Sudoku.HOUSES[h]:
+		if grid[i] == 0 or seen & (1 << grid[i]):
+			return false
+		seen |= 1 << grid[i]
+	return true
 
 
 func house_complete(h: int) -> bool:

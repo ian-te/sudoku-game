@@ -143,6 +143,18 @@ func _check_system_theme() -> void:
 
 func _update_safe() -> void:
 	var m := [0.0, 0.0, 0.0, 0.0]   # left, top, right, bottom
+	if OS.has_feature("web"):
+		# the page covers the notch and home indicator (viewport-fit=cover): ask CSS for the insets
+		var css: Variant = JavaScriptBridge.eval("""(function(){var d=document.createElement('div');
+			d.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+			document.body.appendChild(d);var s=getComputedStyle(d);
+			var r=[s.paddingLeft,s.paddingTop,s.paddingRight,s.paddingBottom].map(parseFloat).join(',')+','+window.innerHeight;
+			d.remove();return r;})()""", true)
+		var parts := str(css).split(",")
+		if parts.size() == 5 and float(parts[4]) > 0.0:
+			var k := get_viewport_rect().size.y / float(parts[4])
+			for i in 4:
+				m[i] = maxf(0.0, float(parts[i])) * k
 	if OS.has_feature("mobile") and not OS.has_feature("web"):
 		var win := Vector2(DisplayServer.window_get_size())
 		var area := DisplayServer.get_display_safe_area()
@@ -243,8 +255,8 @@ func saved_game(key: String) -> Game:
 
 
 func store_game(g: Game) -> void:
-	if g.done:
-		return
+	if g.done or (g.undo.is_empty() and not has_saved(g.key)):
+		return   # finished, or opened and left untouched
 	data.games[g.key] = g.to_dict()
 	data["last"] = g.key
 	save_data()
@@ -266,12 +278,23 @@ func start_level(diff: int, level: int, fresh: bool = false) -> void:
 	go("game", {"game": g})
 
 
+## One random game is kept per difficulty.
+func random_key(diff: int) -> String:
+	return "random:" + DIFFS[diff]
+
+
 func start_random(diff: int, fresh: bool = true) -> void:
-	var g: Game = null if fresh else saved_game("random")
+	var g: Game = null if fresh else saved_game(random_key(diff))
 	if g == null:
 		var src: String = levels[diff][rng.randi_range(0, level_count(diff) - 1)]
-		g = Game.create("random", diff, 0, Sudoku.scramble(Sudoku.parse(src), rng))
+		g = Game.create(random_key(diff), diff, 0, Sudoku.scramble(Sudoku.parse(src), rng))
 	go("game", {"game": g})
+
+
+## The same puzzle from the start.
+func restart_game(g: Game) -> void:
+	drop_game(g.key)
+	go("game", {"game": Game.create(g.key, g.diff, g.level, g.given)})
 
 
 func resume_last() -> bool:

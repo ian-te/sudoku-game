@@ -33,6 +33,8 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	game = args.game
 	_check = main.setting("check")
+	if _check == "strict" and game.mistakes >= 3 and not game.done:
+		game.mistakes = 0   # mistakes made before this mode was on do not end the game
 
 	_back = UI.icon_button("back")
 	_back.pressed.connect(back)
@@ -121,6 +123,11 @@ func _ready() -> void:
 	timer.timeout.connect(_tick)
 	add_child(timer)
 	timer.start()
+	if game.done:   # the screen was rebuilt (a theme change) after the game ended
+		if game.failed:
+			_fail_card()
+		else:
+			_win_card()
 
 
 # ---------------------------------------------------------------- layout
@@ -262,7 +269,7 @@ func toast(text: String) -> void:
 ## A keyboard, for the web build on a computer: digits, arrows, Backspace to erase,
 ## N for notes, H for a hint, Z or Ctrl+Z to undo.
 func _unhandled_key_input(e: InputEvent) -> void:
-	if not e.pressed or _overlay != null:
+	if not e.pressed or _overlay != null or game.done:
 		return
 	var k: int = e.keycode
 	var d := 0
@@ -306,7 +313,7 @@ func _on_cell(i: int) -> void:
 	if not _pages.is_empty() or game.done:
 		return
 	if board.armed != 0:
-		if game.grid[i] != 0 and (game.is_given(i) or not game.is_wrong(i)):
+		if game.grid[i] != 0 and (game.is_given(i) or _check == "off" or not game.is_wrong(i)):
 			board.armed = game.grid[i]
 			main.play("tap")
 		else:
@@ -334,7 +341,7 @@ func _on_digit(d: int) -> void:
 func _put(i: int, d: int) -> void:
 	if game.is_given(i):
 		return
-	if _notes_mode and game.grid[i] == 0:
+	if _notes_mode:   # the pencil never writes a real digit
 		if game.toggle_note(i, d):
 			main.play("note")
 		return
@@ -364,7 +371,7 @@ func _placed(i: int, d: int) -> void:
 		return
 	var done := []
 	for h in [Sudoku.row_of(i), 9 + Sudoku.col_of(i), 18 + Sudoku.box_of(i)]:
-		if game.house_complete(h):
+		if game.house_filled(h) if _check == "off" else game.house_complete(h):
 			done.append_array(Array(Sudoku.HOUSES[h]))
 	if done.is_empty():
 		main.play("place%d" % d)
@@ -519,7 +526,7 @@ func _card(title: String, lines: Array, stars: int, buttons: Array) -> void:
 
 
 func _win(last_cell: int) -> void:
-	var result: Dictionary = main.finish(game)
+	game.result = main.finish(game)
 	board.sel = -1
 	board.armed = 0
 	board.wave(range(81), last_cell)
@@ -527,8 +534,14 @@ func _win(last_cell: int) -> void:
 	main.buzz(60)
 	_refresh()
 	await get_tree().create_timer(0.95).timeout
+	if _overlay == null:
+		_win_card()
+
+
+func _win_card() -> void:
+	var result := game.result
 	var lines := [T.t("win.line", {"t": UI.time_text(game.seconds), "m": game.mistakes, "h": game.hints})]
-	if result.best:
+	if result.get("best", false):
 		lines.push_front(T.t("win.best"))
 	var buttons := []
 	if game.level > 0:
@@ -538,16 +551,17 @@ func _win(last_cell: int) -> void:
 	else:
 		buttons.append([T.t("btn.another"), "pink", func() -> void: main.start_random(game.diff)])
 	buttons.append([T.t("btn.menu"), "tile", func() -> void: main.go("home")])
-	_card(T.t("win.title"), lines, result.stars, buttons)
+	_card(T.t("win.title"), lines, int(result.get("stars", game.stars())), buttons)
 
 
 func _show_fail() -> void:
 	main.drop_game(game.key)
 	game.done = true
+	game.failed = true
+	_fail_card()
+
+
+func _fail_card() -> void:
 	_card(T.t("fail.title"), [T.t("fail.text")], 0, [
-		[T.t("btn.again"), "pink", func() -> void:
-			if game.level > 0:
-				main.start_level(game.diff, game.level, true)
-			else:
-				main.start_random(game.diff)],
+		[T.t("btn.again"), "pink", func() -> void: main.restart_game(game)],
 		[T.t("btn.menu"), "tile", func() -> void: main.go("home")]])

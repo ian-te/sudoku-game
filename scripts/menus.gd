@@ -247,10 +247,10 @@ func _levels() -> void:
 func _random() -> void:
 	_header(T.t("random.title"))
 	_col.add_child(UI.wrap(UI.label(T.t("random.sub"), 15, "muted", 700)))
-	if main.has_saved("random"):
-		var g: Game = main.saved_game("random")
-		if g != null:
-			_big(T.t("home.continue", {"name": main.level_name(g.diff, 0)}), "pink", "play", func() -> void: main.start_random(g.diff, false))
+	for d in 4:
+		if main.has_saved(main.random_key(d)):
+			_big(T.t("home.continue", {"name": main.level_name(d, 0)}), "pink", "play", func() -> void: main.start_random(d, false))
+	_section(T.t("random.new"))
 	for d in 4:
 		_big(T.t("diff.%d" % d), "tile", "dice", func() -> void: main.start_random(d))
 

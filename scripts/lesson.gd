@@ -45,7 +45,9 @@ func _ready() -> void:
 	center.alignment = BoxContainer.ALIGNMENT_CENTER
 	margin.add_child(center)
 	var col := VBoxContainer.new()
-	col.custom_minimum_size = Vector2(minf(560.0, maxf(280.0, get_viewport_rect().size.x - 32.0)), 0)
+	var fit := func() -> void: col.custom_minimum_size = Vector2(minf(560.0, maxf(240.0, size.x - 32.0)), 0)
+	resized.connect(fit)
+	fit.call()
 	col.add_theme_constant_override("separation", 10)
 	center.add_child(col)
 
