@@ -14,7 +14,7 @@ const LIGHT := {
 const DARK := {
 	"bg": "#241a2b", "text": "#f6e6ee", "muted": "#a488ae", "card": "#33263d", "shadow": "#1a1220",
 	"peer": "#47304f", "same": "#643652", "sel": "#7a3655", "ring": "#ff8fab",
-	"user": "#7fd3bd", "note": "#b093bb", "err": "#ff6b5e", "err_bg": "#5a2a30",
+	"user": "#c3a6ff", "note": "#b093bb", "err": "#ff6b5e", "err_bg": "#5a2a30",
 	"pink": "#e2577b", "pink_shadow": "#a83a5a", "on_pink": "#ffffff",
 	"mint": "#7fd3bd", "mint_shadow": "#4d9c88", "on_mint": "#17362e",
 	"hint_bg": "#1f4a41", "hint_cell": "#2c6a5c", "hint_fg": "#d5f3ea", "hint_title": "#7fd3bd",
