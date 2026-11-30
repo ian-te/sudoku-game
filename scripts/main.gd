@@ -3,7 +3,7 @@ extends Control
 
 const SAVE_PATH := "user://save.json"
 const DIFFS := ["easy", "medium", "hard", "expert"]
-const DEFAULTS := {"theme": "auto", "lang": "auto", "check": "highlight", "sound": true,
+const DEFAULTS := {"style": "marmalade", "theme": "auto", "lang": "auto", "check": "highlight", "sound": true,
 	"haptics": true, "timer": true, "same": true}
 
 var data := {}
@@ -123,7 +123,7 @@ func system_dark() -> bool:
 
 func apply_settings() -> void:
 	var theme_name: String = setting("theme")
-	UI.set_dark(theme_name == "dark" or (theme_name == "auto" and _system_dark))
+	UI.set_dark(theme_name == "dark" or (theme_name == "auto" and _system_dark), setting("style") == "mono")
 	_bg.color = UI.col("bg")
 	RenderingServer.set_default_clear_color(UI.col("bg"))
 	var l: String = setting("lang")

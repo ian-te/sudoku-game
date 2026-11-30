@@ -14,6 +14,8 @@ static func run(main: Node, shot: String, args: Array) -> void:
 			main.data.settings["lang"] = a.trim_prefix("--lang=")
 		elif a == "--dark":
 			main.data.settings["theme"] = "dark"
+		elif a == "--mono":
+			main.data.settings["style"] = "mono"
 	main.data["intro"] = true
 	main.data["progress"] = {"easy": {}, "medium": {}}
 	for n in range(1, 24):

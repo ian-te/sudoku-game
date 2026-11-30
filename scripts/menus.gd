@@ -312,6 +312,10 @@ func _toggle(key: String, label: String) -> void:
 
 func _settings() -> void:
 	_header(T.t("settings"))
+	_section(T.t("set.style"))
+	var styles := ["marmalade", "mono"]
+	_col.add_child(_segment([T.t("set.style.marmalade"), T.t("set.style.mono")], styles.find(main.setting("style")),
+		func(i: int) -> void: main.set_setting("style", styles[i])))
 	_section(T.t("set.theme"))
 	var themes := ["auto", "light", "dark"]
 	_col.add_child(_segment([T.t("set.auto"), T.t("set.light"), T.t("set.dark")], themes.find(main.setting("theme")),

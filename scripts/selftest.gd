@@ -207,8 +207,10 @@ static func _play(main: Node) -> void:
 
 
 static func _screens(main: Node) -> void:
-	for dark in [false, true]:
-		UI.set_dark(dark)
+	for look in 4:
+		UI.set_dark(look % 2 == 1, look >= 2)
+		for k: String in UI.LIGHT:
+			check(UI.P.has(k), "a palette lacks the colour " + k)
 		for lang in 2:
 			T.lang = lang
 			for s: Array in [["home", {}], ["levels", {"diff": 2}], ["random", {}], ["lessons", {}], ["stats", {}], ["settings", {}]]:

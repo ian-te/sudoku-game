@@ -21,7 +21,7 @@ accounts, nothing sent anywhere: progress lives on the device.
 - Digits go in either way: pick a cell and tap a digit, or pick a digit and tap cells.
   Undo, eraser, a count of how many of each digit are left.
 - Mistakes are shown but cost nothing by default; settings offer "three and the level
-  starts over" and "don't check". Light and dark theme (follows the system), English and
+  starts over" and "don't check". Two looks, pastel "marmalade" and plain black and white, each light and dark (follows the system), English and
   Russian, sounds and vibration, time and statistics kept quietly.
 - On a computer: digits, arrows, Backspace, N (notes), H (hint), Z (undo).
 

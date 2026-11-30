@@ -153,7 +153,7 @@ func _draw() -> void:
 		var rect := cell_rect(i)
 		var v := game.grid[i]
 		var wrong := v != 0 and not game.is_given(i) and (game.is_wrong(i) if show_wrong else game.has_conflict(i))
-		var bg := UI.col("card")
+		var bg := UI.col("given_bg") if game.is_given(i) else UI.col("card")
 		var ring := false
 		if hinting:
 			if i == h_target or h_cells.has(i):
@@ -166,7 +166,8 @@ func _draw() -> void:
 		else:
 			if sel >= 0 and armed == 0 and i != sel and (Sudoku.row_of(i) == Sudoku.row_of(sel)
 					or Sudoku.col_of(i) == Sudoku.col_of(sel) or Sudoku.box_of(i) == Sudoku.box_of(sel)):
-				bg = UI.col("peer")
+				if not (UI.mono and game.is_given(i)):   # the plain style keeps givens shaded
+					bg = UI.col("peer")
 			if show_same and focus != 0 and v == focus:
 				bg = UI.col("same")
 			if i == sel:
@@ -179,7 +180,7 @@ func _draw() -> void:
 		var t := _phase(i, "wave")
 		if t >= 0.0:
 			var k := sin(PI * t)
-			bg = bg.lerp(UI.col("mint"), k * 0.85)
+			bg = bg.lerp(UI.col("wave"), k * 0.85)
 			scale = 1.0 + 0.16 * k
 		t = _phase(i, "pop")
 		if t >= 0.0:
