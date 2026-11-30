@@ -111,6 +111,21 @@ static func _game(main: Node) -> void:
 	game.undo_last()
 	game.undo_last()
 	check(game.grid == game.given and game.notes[other] == 0, "undo does not get back to the start")
+	# a right digit tidies the notes around it, a wrong one does not, undo brings them back
+	var peer := -1
+	for p in Sudoku.PEERS[cell]:
+		if game.grid[p] == 0:
+			peer = p
+			break
+	var wrong := right % 9 + 1
+	game.toggle_note(peer, right)
+	game.toggle_note(peer, wrong)
+	game.set_digit(cell, wrong)
+	check(game.notes[peer] == (1 << (right - 1) | 1 << (wrong - 1)), "a wrong digit removes notes")
+	game.set_digit(cell, right)
+	check(game.notes[peer] == 1 << (wrong - 1), "a right digit does not leave the notes around it")
+	game.undo_last()
+	check(game.notes[peer] == (1 << (right - 1) | 1 << (wrong - 1)) and game.grid[cell] == wrong, "undo does not restore tidied notes")
 	for i in 81:
 		game.grid[i] = game.solution[i]
 	check(game.is_complete() and game.stars() == 3, "a solved game is not seen as solved")

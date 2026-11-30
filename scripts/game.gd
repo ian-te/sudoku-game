@@ -118,16 +118,31 @@ func _remember(cells: Array) -> void:
 		undo.pop_front()
 
 
+## The cells in i's row, column and box whose notes hold d.
+func _noted(i: int, d: int) -> Array:
+	var cells := []
+	for p in Sudoku.PEERS[i]:
+		if grid[p] == 0 and notes[p] & (1 << (d - 1)):
+			cells.append(p)
+	return cells
+
+
 ## 0: nothing (a given), 1: placed and right, 2: placed and wrong, 3: erased (same digit again).
-func set_digit(i: int, d: int) -> int:
+## A right digit also leaves the notes of its row, column and box; with `tidy_any`
+## (mistakes are not checked) any digit does, so that notes give nothing away.
+func set_digit(i: int, d: int, tidy_any: bool = false) -> int:
 	if is_given(i):
 		return 0
-	_remember([i])
 	if grid[i] == d:
+		_remember([i])
 		grid[i] = 0
 		return 3
+	var tidy := _noted(i, d) if (tidy_any or d == solution[i]) else []
+	_remember([i] + tidy)
 	grid[i] = d
 	notes[i] = 0
+	for p: int in tidy:
+		notes[p] &= ~(1 << (d - 1))
 	return 1 if d == solution[i] else 2
 
 
@@ -150,7 +165,7 @@ func erase(i: int) -> bool:
 
 ## A hint's placement: the digit goes in and the notes its eliminations rule out go away.
 func apply_hint(cell: int, digit: int, elim: Array) -> void:
-	var cells := [cell]
+	var cells := [cell] + _noted(cell, digit)
 	for e: int in elim:
 		@warning_ignore("integer_division")
 		var c := e / 10
@@ -160,6 +175,8 @@ func apply_hint(cell: int, digit: int, elim: Array) -> void:
 	for e: int in elim:
 		@warning_ignore("integer_division")
 		notes[e / 10] &= ~(1 << (e % 10 - 1))
+	for p: int in _noted(cell, digit):
+		notes[p] &= ~(1 << (digit - 1))
 	grid[cell] = digit
 	notes[cell] = 0
 	hints += 1

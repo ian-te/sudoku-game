@@ -11,7 +11,8 @@ accounts, nothing sent anywhere: progress lives on the device.
   last free cell and only place. Medium: adds only digit. Hard: needs pointing cells or
   line and box. Expert: needs pairs, a triple or an X-Wing. Every puzzle has one solution
   and can be solved by reasoning, without guessing.
-- **Notes**: a pencil mode for small candidate digits in a cell.
+- **Notes**: a pencil mode for small candidate digits in a cell. A right digit removes
+  itself from the notes in its row, column and box.
 - **Hints that teach**: first where to look, then why (the technique, with the cells and
   digits it rests on marked on the board), and only then the digit. If a digit on the
   board is wrong, the hint says so first.

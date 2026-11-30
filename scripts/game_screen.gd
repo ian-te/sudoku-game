@@ -345,7 +345,7 @@ func _put(i: int, d: int) -> void:
 		if game.toggle_note(i, d):
 			main.play("note")
 		return
-	match game.set_digit(i, d):
+	match game.set_digit(i, d, _check == "off"):
 		3:
 			main.play("erase")
 		1:
