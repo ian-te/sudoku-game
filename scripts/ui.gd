@@ -5,7 +5,7 @@ extends RefCounted
 const LIGHT := {
 	"bg": "#fdeef1", "text": "#4b3a55", "muted": "#a58aa9", "card": "#ffffff", "shadow": "#f1cdd8",
 	"peer": "#fbdfe8", "same": "#ffd0dc", "sel": "#ffc2d1", "ring": "#ee6d8d",
-	"user": "#e2577b", "note": "#ad8fb6", "err": "#d93a2f", "err_bg": "#ffd9d2",
+	"user": "#4f63d8", "note": "#ad8fb6", "err": "#d93a2f", "err_bg": "#ffd9d2",
 	"pink": "#ee6d8d", "pink_shadow": "#c9456a", "on_pink": "#ffffff",
 	"mint": "#7fd3bd", "mint_shadow": "#58b79f", "on_mint": "#1f4a3e",
 	"hint_bg": "#d8f3ea", "hint_cell": "#b5e8d8", "hint_fg": "#2e5a4d", "hint_title": "#2f8f76",
@@ -14,7 +14,7 @@ const LIGHT := {
 const DARK := {
 	"bg": "#241a2b", "text": "#f6e6ee", "muted": "#a488ae", "card": "#33263d", "shadow": "#1a1220",
 	"peer": "#47304f", "same": "#643652", "sel": "#7a3655", "ring": "#ff8fab",
-	"user": "#ff8fab", "note": "#b093bb", "err": "#ff6b5e", "err_bg": "#5a2a30",
+	"user": "#9db4ff", "note": "#b093bb", "err": "#ff6b5e", "err_bg": "#5a2a30",
 	"pink": "#e2577b", "pink_shadow": "#a83a5a", "on_pink": "#ffffff",
 	"mint": "#7fd3bd", "mint_shadow": "#4d9c88", "on_mint": "#17362e",
 	"hint_bg": "#1f4a41", "hint_cell": "#2c6a5c", "hint_fg": "#d5f3ea", "hint_title": "#7fd3bd",
