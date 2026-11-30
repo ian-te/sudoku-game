@@ -22,6 +22,9 @@ var no_save := false
 
 
 func _ready() -> void:
+	# Redraw only when something changes, to spare the battery, but not on phones and
+	# tablets: there the first frame could be skipped, leaving a black screen at launch.
+	OS.low_processor_usage_mode = not OS.has_feature("mobile")
 	rng.randomize()
 	for d in DIFFS:
 		var rows := []
