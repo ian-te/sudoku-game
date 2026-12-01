@@ -209,6 +209,7 @@ static func _play(main: Node) -> void:
 static func _screens(main: Node) -> void:
 	for look in 4:
 		UI.set_dark(look % 2 == 1, look >= 2)
+		Board.layout = ["tiles", "plates", "lines", "plates"][look]
 		for k: String in UI.LIGHT:
 			check(UI.P.has(k), "a palette lacks the colour " + k)
 		for lang in 2:

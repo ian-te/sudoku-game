@@ -320,6 +320,10 @@ func _settings() -> void:
 	var themes := ["auto", "light", "dark"]
 	_col.add_child(_segment([T.t("set.auto"), T.t("set.light"), T.t("set.dark")], themes.find(main.setting("theme")),
 		func(i: int) -> void: main.set_setting("theme", themes[i])))
+	_section(T.t("set.board"))
+	var boards := ["auto", "tiles", "plates", "lines"]
+	_col.add_child(_segment([T.t("set.auto"), T.t("set.board.tiles"), T.t("set.board.plates"), T.t("set.board.lines")],
+		boards.find(main.setting("board")), func(i: int) -> void: main.set_setting("board", boards[i]), 13))
 	_section(T.t("set.lang"))
 	var langs := ["auto", "ru", "en"]
 	_col.add_child(_segment([T.t("set.auto"), "Русский", "English"], langs.find(main.setting("lang")),

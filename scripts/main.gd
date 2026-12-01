@@ -3,7 +3,7 @@ extends Control
 
 const SAVE_PATH := "user://save.json"
 const DIFFS := ["easy", "medium", "hard", "expert"]
-const DEFAULTS := {"style": "marmalade", "theme": "auto", "lang": "auto", "check": "highlight", "sound": true,
+const DEFAULTS := {"style": "marmalade", "board": "auto", "theme": "auto", "lang": "auto", "check": "highlight", "sound": true,
 	"haptics": true, "timer": true, "same": true}
 
 var data := {}
@@ -124,6 +124,9 @@ func system_dark() -> bool:
 func apply_settings() -> void:
 	var theme_name: String = setting("theme")
 	UI.set_dark(theme_name == "dark" or (theme_name == "auto" and _system_dark), setting("style") == "mono")
+	var board: String = setting("board")
+	# left to itself: separate tiles in the pastel look, a plate under each box in the plain one
+	Board.layout = board if board != "auto" else ("plates" if UI.mono else "tiles")
 	_bg.color = UI.col("bg")
 	RenderingServer.set_default_clear_color(UI.col("bg"))
 	var l: String = setting("lang")

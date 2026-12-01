@@ -23,6 +23,7 @@ const S := {
 	"levels.all": ["All {n} levels solved", "Все {n} уровней пройдены"],
 	"settings": ["Settings", "Настройки"],
 	"set.style": ["Look", "Оформление"], "set.style.marmalade": ["Marmalade", "Мармелад"], "set.style.mono": ["Black and white", "Чёрно-белое"],
+	"set.board": ["Grid", "Поле"], "set.board.tiles": ["Tiles", "Плитки"], "set.board.plates": ["Plates", "Подложки"], "set.board.lines": ["Lines", "Линии"],
 	"set.theme": ["Theme", "Тема"], "set.auto": ["Auto", "Авто"], "set.light": ["Light", "Светлая"], "set.dark": ["Dark", "Тёмная"],
 	"set.lang": ["Language", "Язык"],
 	"set.check": ["Mistakes", "Ошибки"],

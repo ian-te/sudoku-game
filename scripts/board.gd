@@ -12,6 +12,9 @@ const DUR := {"pop": 0.2, "shake": 0.35, "wave": 0.5}
 ## shows between the cells as fine lines and the page shows between the plates, so
 ## both the cells and the boxes read without hard contrast.
 const PLATE_PAD := 0.007
+## How the grid is drawn: plates (a plate under each box), tiles (separate tiles, wider
+## gaps between boxes), lines (thin lines between cells, thicker between boxes).
+static var layout := "plates"
 
 var game: Game
 var sel := -1
@@ -41,6 +44,11 @@ func cell_rect(i: int) -> Rect2:
 	var off := (size - Vector2(s, s)) / 2.0
 	var bgap := s * 0.03
 	var cgap := s * 0.0055
+	if layout == "tiles":
+		bgap = s * 0.019
+	elif layout == "lines":
+		bgap = 0.0
+		cgap = 0.0
 	var cs := (s - 2.0 * bgap - 6.0 * cgap) / 9.0
 	var c := i % 9
 	@warning_ignore("integer_division")
@@ -144,7 +152,11 @@ func _draw() -> void:
 	plate.bg_color = UI.col("plate")
 	plate.set_corner_radius_all(int(cs * 0.3))
 	plate.anti_aliasing = true
-	for b in 9:
+	var flat := layout == "lines"
+	if flat:
+		radius = 0.0
+		shadow_h = 0.0
+	for b in (9 if layout == "plates" else 0):
 		@warning_ignore("integer_division")
 		var first := cell_rect((b / 3) * 27 + (b % 3) * 3)
 		@warning_ignore("integer_division")
@@ -205,7 +217,10 @@ func _draw() -> void:
 		if t >= 0.0:
 			dx = sin(t * PI * 5.0) * cs * 0.09 * (1.0 - t)
 		rect.position.x += dx
-		draw_style_box(_box(bg, radius, shadow_h), rect)
+		if flat:
+			draw_rect(rect.grow(0.5), bg)
+		else:
+			draw_style_box(_box(bg, radius, shadow_h), rect)
 		if ring:
 			var rb := StyleBoxFlat.new()
 			rb.draw_center = false
@@ -254,3 +269,14 @@ func _draw() -> void:
 					if struck:
 						draw_line(c + Vector2(-sub.x * 0.42, sub.y * 0.4), c + Vector2(sub.x * 0.42, -sub.y * 0.4),
 							Color(ncol, 0.75), maxf(1.0, cs * 0.02), true)
+	if flat:
+		var a := cell_rect(0).position
+		var e := cell_rect(80).end
+		var thin := Color(UI.col("text"), 0.16)
+		var thick := Color(UI.col("text"), 0.55)
+		for k in 10:
+			var t := a.lerp(e, k / 9.0)
+			var heavy := k % 3 == 0
+			var w := maxf(1.0, cs * 0.045) if heavy else maxf(1.0, cs * 0.02)
+			draw_line(Vector2(t.x, a.y), Vector2(t.x, e.y), thick if heavy else thin, w, true)
+			draw_line(Vector2(a.x, t.y), Vector2(e.x, t.y), thick if heavy else thin, w, true)
