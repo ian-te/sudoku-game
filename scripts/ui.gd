@@ -20,25 +20,25 @@ const DARK := {
 	"hint_bg": "#1f4a41", "hint_cell": "#2c6a5c", "hint_fg": "#d5f3ea", "hint_title": "#7fd3bd",
 	"scrim": "#0d081299", "star_off": "#4a3854", "star": "#f6b93b", "given_bg": "#33263d", "wave": "#7fd3bd",
 }
-## The plain style: black, white and greys; red is kept for mistakes and nothing else.
+## The plain style: soft off-black, off-white and warm greys; red is kept for mistakes and nothing else.
 ## Given digits sit on shaded cells, the player's on plain ones.
 const MONO_LIGHT := {
-	"bg": "#f4f4f4", "text": "#111111", "muted": "#767676", "card": "#ffffff", "shadow": "#d2d2d2",
-	"peer": "#f4f4f4", "same": "#c4c4c4", "sel": "#d4d4d4", "ring": "#111111",
-	"user": "#111111", "note": "#6a6a6a", "err": "#d0021b", "err_bg": "#ffe0e0",
-	"pink": "#111111", "pink_shadow": "#111111", "on_pink": "#ffffff",
-	"mint": "#111111", "mint_shadow": "#111111", "on_mint": "#ffffff",
-	"hint_bg": "#dcdcdc", "hint_cell": "#b9b9b9", "hint_fg": "#111111", "hint_title": "#555555",
-	"scrim": "#00000066", "star_off": "#dddddd", "star": "#111111", "given_bg": "#e9e9e9", "wave": "#9a9a9a",
+	"bg": "#f3f2ef", "text": "#2a2927", "muted": "#7b7873", "card": "#fdfcfa", "shadow": "#d8d6d1",
+	"peer": "#f3f2ef", "same": "#cbc8c2", "sel": "#d9d6d0", "ring": "#33312e",
+	"user": "#2a2927", "note": "#716e69", "err": "#c8372d", "err_bg": "#fbe1dc",
+	"pink": "#33312e", "pink_shadow": "#1f1e1c", "on_pink": "#fdfcfa",
+	"mint": "#33312e", "mint_shadow": "#1f1e1c", "on_mint": "#fdfcfa",
+	"hint_bg": "#dedbd5", "hint_cell": "#c0bcb5", "hint_fg": "#2a2927", "hint_title": "#5f5c57",
+	"scrim": "#2a292766", "star_off": "#dedbd5", "star": "#33312e", "given_bg": "#e8e6e1", "wave": "#a09c96",
 }
 const MONO_DARK := {
-	"bg": "#000000", "text": "#f2f2f2", "muted": "#9a9a9a", "card": "#161616", "shadow": "#000000",
-	"peer": "#1e1e1e", "same": "#5c5c5c", "sel": "#4a4a4a", "ring": "#ffffff",
-	"user": "#f2f2f2", "note": "#a8a8a8", "err": "#ff5a5a", "err_bg": "#4a1c1c",
-	"pink": "#f2f2f2", "pink_shadow": "#f2f2f2", "on_pink": "#000000",
-	"mint": "#f2f2f2", "mint_shadow": "#ffffff", "on_mint": "#000000",
-	"hint_bg": "#3a3a3a", "hint_cell": "#5e5e5e", "hint_fg": "#f2f2f2", "hint_title": "#bdbdbd",
-	"scrim": "#000000aa", "star_off": "#3a3a3a", "star": "#f2f2f2", "given_bg": "#2b2b2b", "wave": "#8a8a8a",
+	"bg": "#171716", "text": "#e8e6e1", "muted": "#9a9792", "card": "#232321", "shadow": "#0f0f0e",
+	"peer": "#2a2a28", "same": "#605e5a", "sel": "#4f4d4a", "ring": "#e8e6e1",
+	"user": "#e8e6e1", "note": "#aaa7a1", "err": "#f0776b", "err_bg": "#4a2622",
+	"pink": "#dedbd5", "pink_shadow": "#b5b2ac", "on_pink": "#1c1c1a",
+	"mint": "#dedbd5", "mint_shadow": "#b5b2ac", "on_mint": "#1c1c1a",
+	"hint_bg": "#403f3c", "hint_cell": "#625f5b", "hint_fg": "#e8e6e1", "hint_title": "#bdbab4",
+	"scrim": "#0a0a09aa", "star_off": "#3d3c39", "star": "#dedbd5", "given_bg": "#343431", "wave": "#8d8a85",
 }
 
 static var P := {}
