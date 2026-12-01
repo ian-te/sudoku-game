@@ -8,6 +8,11 @@ signal cell_tapped(i: int)
 
 const DUR := {"pop": 0.2, "shake": 0.35, "wave": 0.5}
 
+## Each 3x3 box lies on a plate of its own, a little wider than its cells: the plate
+## shows between the cells as fine lines and the page shows between the plates, so
+## both the cells and the boxes read without hard contrast.
+const PLATE_PAD := 0.007
+
 var game: Game
 var sel := -1
 var armed := 0             # the digit being placed cell after cell; 0 for none
@@ -31,9 +36,10 @@ func side() -> float:
 
 
 func cell_rect(i: int) -> Rect2:
-	var s := side()
+	var pad := side() * PLATE_PAD
+	var s := side() - 2.0 * pad
 	var off := (size - Vector2(s, s)) / 2.0
-	var bgap := s * 0.019
+	var bgap := s * 0.03
 	var cgap := s * 0.0055
 	var cs := (s - 2.0 * bgap - 6.0 * cgap) / 9.0
 	var c := i % 9
@@ -129,11 +135,21 @@ func _draw() -> void:
 	if cs < 4.0:
 		return
 	var radius := cs * 0.18
-	var shadow_h := cs * 0.055
+	var shadow_h := cs * 0.04
 	var f_digit := UI.font(800)
 	var fs := int(cs * 0.58)
 	var fs_note := int(cs * 0.27)
 	var hinting := not hint.is_empty()
+	var plate := StyleBoxFlat.new()
+	plate.bg_color = UI.col("plate")
+	plate.set_corner_radius_all(int(cs * 0.3))
+	plate.anti_aliasing = true
+	for b in 9:
+		@warning_ignore("integer_division")
+		var first := cell_rect((b / 3) * 27 + (b % 3) * 3)
+		@warning_ignore("integer_division")
+		var last := cell_rect((b / 3) * 27 + (b % 3) * 3 + 20)
+		draw_style_box(plate, Rect2(first.position, last.end - first.position).grow(side() * PLATE_PAD))
 	var focus := armed
 	if focus == 0 and sel >= 0:
 		focus = game.grid[sel]
