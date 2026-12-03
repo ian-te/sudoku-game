@@ -74,19 +74,19 @@ puzzle,logic,numbers,brain,classic,offline,notes,lessons,learn,relax,calm,9x9,be
 **Support URL**
 
 ```text
-https://sudoku-game.pages.dev/support/
+https://sudoku-game-dyq.pages.dev/support/
 ```
 
 **Marketing URL**
 
 ```text
-https://sudoku-game.pages.dev/
+https://sudoku-game-dyq.pages.dev/
 ```
 
 **Privacy Policy URL**
 
 ```text
-https://sudoku-game.pages.dev/privacy/
+https://sudoku-game-dyq.pages.dev/privacy/
 ```
 
 ## Russian
@@ -147,19 +147,19 @@ Sudoku Game Blast
 **Support URL**
 
 ```text
-https://sudoku-game.pages.dev/ru/support/
+https://sudoku-game-dyq.pages.dev/ru/support/
 ```
 
 **Marketing URL**
 
 ```text
-https://sudoku-game.pages.dev/ru/
+https://sudoku-game-dyq.pages.dev/ru/
 ```
 
 **Privacy Policy URL**
 
 ```text
-https://sudoku-game.pages.dev/ru/privacy/
+https://sudoku-game-dyq.pages.dev/ru/privacy/
 ```
 
 ## Same for every language

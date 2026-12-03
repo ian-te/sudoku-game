@@ -128,7 +128,9 @@ the price (free).
 `site/` builds a small site (`python3 site/build.py <out dir>`): the store page on the
 web, support at `/support/` and the privacy policy at `/privacy/`, in English and
 Russian. The App Store's support and privacy links point at it. With the Cloudflare
-secrets CI publishes it to Cloudflare Pages as `sudoku-game` on every push to `main`.
+secrets CI publishes it to Cloudflare Pages as `sudoku-game` on every push to `main`:
+https://sudoku-game-dyq.pages.dev (the plain name was taken, so Cloudflare added a suffix).
+The web version of the game is at https://sudoku-game.iante.workers.dev.
 The support address is `SUPPORT_EMAIL` and the store link `APP_STORE_URL` in
 `site/build.py`; the name and subtitle come from `docs/store/listing.json`.
 

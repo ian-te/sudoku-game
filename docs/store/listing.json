@@ -24,9 +24,9 @@
       "promotional_text": "1200 puzzles in four difficulties. No ads, no purchases, no account. When you are stuck, the hint shows where to look and why, and only then the digit.",
       "description": "A sudoku with no ads.\n\nNo ads, no purchases, no subscription, no account. The game never goes online: your progress stays on your device.\n\nWHAT'S IN IT\n• 1200 puzzles: 300 each of easy, medium, hard and expert. Open any of them in any order, or work through them one by one.\n• Every puzzle has one solution and can be solved by reasoning. You never have to guess.\n• Difficulty depends on the techniques a puzzle needs, not on how few digits it starts with.\n• Notes. A digit you place correctly removes itself from the notes around it.\n• A random game for when you just want a fresh puzzle.\n\nHINTS THAT EXPLAIN\nA hint usually just fills in a digit. Here it first shows where to look. If that is not enough, it explains the move: which cells matter and why the digit can only go there. The digit itself comes last, and only if you ask for it.\n\nNEW TO SUDOKU\nShort lessons go from the rules to the first techniques on real positions, and you make each move yourself. Later lessons cover pairs, pointing cells and the X-Wing.\n\nSET IT UP YOUR WAY\n• Mistakes are shown and cost nothing. Or choose \"three mistakes and the level starts over\". Or turn checking off, as on paper.\n• Two looks, pastel and black-and-white, each in light and dark.\n• The grid as tiles, as boxes on plates, or as classic lines.\n• The time is counted quietly and can be hidden.\n\nFor iPhone and iPad, in English and Russian.",
       "keywords": "puzzle,logic,numbers,brain,classic,offline,notes,lessons,learn,relax,calm,9x9,beginner,grid",
-      "support_url": "https://sudoku-game.pages.dev/support/",
-      "marketing_url": "https://sudoku-game.pages.dev/",
-      "privacy_url": "https://sudoku-game.pages.dev/privacy/"
+      "support_url": "https://sudoku-game-dyq.pages.dev/support/",
+      "marketing_url": "https://sudoku-game-dyq.pages.dev/",
+      "privacy_url": "https://sudoku-game-dyq.pages.dev/privacy/"
     },
     "ru": {
       "name": "Sudoku Game Blast",
@@ -34,9 +34,9 @@
       "promotional_text": "1200 головоломок четырёх сложностей. Без рекламы, покупок и аккаунта. Если вы застряли, подсказка покажет, куда смотреть и почему, и только потом цифру.",
       "description": "Судоку без рекламы.\n\nНет рекламы, покупок, подписки и аккаунта. Игра вообще не выходит в интернет: прогресс хранится на вашем устройстве.\n\nЧТО ВНУТРИ\n• 1200 головоломок: по 300 лёгких, средних, сложных и экспертных. Любую можно открыть сразу или идти по порядку.\n• У каждой головоломки одно решение, и она решается рассуждением. Угадывать не придётся.\n• Сложность зависит от приёмов, которые нужны для решения, а не от числа открытых цифр.\n• Заметки. Верно поставленная цифра сама убирается из заметок рядом.\n• Случайная игра, когда просто хочется новую головоломку.\n\nПОДСКАЗКИ, КОТОРЫЕ ОБЪЯСНЯЮТ\nОбычно подсказка просто ставит цифру. Здесь она сначала показывает, куда смотреть. Если этого мало, объясняет ход: какие клетки важны и почему цифра может стоять только там. Саму цифру она ставит в последнюю очередь и только по вашей просьбе.\n\nЕСЛИ ВЫ НЕ ИГРАЛИ В СУДОКУ\nКороткие уроки ведут от правил к первым приёмам на настоящих позициях, и каждый ход вы делаете сами. Дальше есть уроки про пары, указывающие клетки и X-Wing.\n\nНАСТРОЙТЕ ПОД СЕБЯ\n• Ошибки показываются и ничего не стоят. Можно включить «три ошибки, и уровень заново». Можно отключить проверку, как на бумаге.\n• Два оформления, пастельное и чёрно-белое, каждое в светлой и тёмной теме.\n• Поле плитками, блоками на подложках или классическими линиями.\n• Время считается тихо, его можно скрыть.\n\nДля iPhone и iPad, на русском и английском.",
       "keywords": "судоку,головоломка,логика,цифры,числа,классика,офлайн,заметки,обучение,уроки,9x9,мозг,сетка",
-      "support_url": "https://sudoku-game.pages.dev/ru/support/",
-      "marketing_url": "https://sudoku-game.pages.dev/ru/",
-      "privacy_url": "https://sudoku-game.pages.dev/ru/privacy/"
+      "support_url": "https://sudoku-game-dyq.pages.dev/ru/support/",
+      "marketing_url": "https://sudoku-game-dyq.pages.dev/ru/",
+      "privacy_url": "https://sudoku-game-dyq.pages.dev/ru/privacy/"
     }
   },
   "age_rating": {
