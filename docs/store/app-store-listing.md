@@ -1,6 +1,6 @@
 # App Store: what goes where
 
-The texts of the App Store Connect page of Sudoku, field by field. Generated from
+The texts of the App Store Connect page of Sudoku Game Blast, field by field. Generated from
 `docs/store/listing.json` by `tools/ci/asc_metadata.py`: change them there. Actions →
 "app store metadata" sends them to App Store Connect; this page is for reading and for
 pasting by hand.
@@ -21,7 +21,7 @@ pasting by hand.
 **Name** (30)
 
 ```text
-Sudoku
+Sudoku Game Blast
 ```
 
 **Subtitle** (30)
@@ -94,7 +94,7 @@ https://sudoku-game.pages.dev/privacy/
 **Name** (30)
 
 ```text
-Sudoku
+Sudoku Game Blast
 ```
 
 **Subtitle** (30)

@@ -77,6 +77,11 @@ jobs:
       - name: Import project
         run: $GODOT --headless --path . --import
 
+      - name: Store texts within Apple's limits; the website builds
+        run: |
+          python3 tools/ci/asc_metadata.py
+          python3 site/build.py build/site
+
       - name: Self-test (every level has one solution and fits its difficulty; hints solve whole puzzles)
         run: $GODOT --headless --path . -- --selftest
 
@@ -145,6 +150,20 @@ jobs:
           workingDirectory: deploy/cloudflare
           wranglerVersion: "4.158.0"
           command: deploy
+
+      # The website (site/): the store page on the web, support and the privacy policy,
+      # in English and Russian. The App Store's privacy and support links point here.
+      - name: Deploy the website to Cloudflare Pages
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        env:
+          PROJECT: sudoku-game
+          WRANGLER: npx --yes wrangler@4.158.0
+        run: |
+          python3 site/build.py build/site
+          if ! $WRANGLER pages project list 2>/dev/null | grep -qw "$PROJECT"; then
+            $WRANGLER pages project create "$PROJECT" --production-branch main
+          fi
+          $WRANGLER pages deploy build/site --project-name "$PROJECT" --branch main --commit-dirty=true
 
   # Build the iPhone/iPad app on a Mac runner and upload it to TestFlight. Needs the
   # repository secrets APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 (the
@@ -258,3 +277,16 @@ jobs:
       - name: Revoke this run's development certificate
         if: always() && steps.gate.outputs.run == 'true'
         run: python3 tools/ci/asc_certs.py --revoke
+
+  # After a release upload: the App Store version gets the release's number (or is
+  # created) and the build is attached to it, so nothing needs typing on the website.
+  app-store-version:
+    needs: ios-testflight
+    if: >-
+      needs.ios-testflight.result == 'success' &&
+      (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release != ''))
+    uses: ./.github/workflows/asc-version.yml
+    with:
+      version: ${{ inputs.release != '' && inputs.release || github.ref_name }}
+      build: ${{ format('{0}', github.run_number) }}
+    secrets: inherit

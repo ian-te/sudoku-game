@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="{{@lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{@title}}</title>
+<meta name="description" content="{{@description}}">
+<link rel="alternate" hreflang="en" href="{{@en_path}}">
+<link rel="alternate" hreflang="ru" href="{{@ru_path}}">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/site.css">
+<script>
+  // First visit only: move to the language the browser prefers. A choice made with
+  // the switch below is remembered and wins from then on.
+  (function () {
+    var here = "{{@lang}}", key = "sudoku-lang", want = null;
+    try { want = localStorage.getItem(key); } catch (e) {}
+    if (!want) {
+      var l = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
+      want = l.slice(0, 2) === "ru" ? "ru" : "en";
+    }
+    if (want !== here) location.replace(want === "ru" ? "{{@ru_path}}" : "{{@en_path}}");
+  })();
+  function keepLang(l) { try { localStorage.setItem("sudoku-lang", l); } catch (e) {} }
+</script>
+</head>
+<body class="page-{{@page}}">
+<header class="top">
+  <a class="brand" href="{{@root}}"{{@here_home}}><img src="/static/icon.svg" alt="" width="36" height="36">{{@app_name}}</a>
+  <nav>
+    <a href="{{@root}}support/"{{@here_support}}>{{NAV_SUPPORT}}</a>
+    <a href="{{@root}}privacy/"{{@here_privacy}}>{{NAV_PRIVACY}}</a>
+    <a class="lang" href="{{@alt_path}}" hreflang="{{@alt_lang}}" lang="{{@alt_lang}}" onclick="keepLang('{{@alt_lang}}')">{{@alt_name}}</a>
+  </nav>
+</header>
+<main>
+{{@body}}
+</main>
+<footer>
+  <p>{{FOOTER_LINE}}{{@store_link}} · <a href="{{@root}}support/">{{NAV_SUPPORT}}</a> · <a href="{{@root}}privacy/">{{NAV_PRIVACY}}</a></p>
+</footer>
+</body>
+</html>

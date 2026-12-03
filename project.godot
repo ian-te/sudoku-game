@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="Sudoku"
-config/version="0.1"
+config/version="1.0"
 config/description="Calm sudoku with notes, hints that teach, and no ads"
 run/main_scene="res://main.tscn"
 config/icon="res://assets/app_icon.svg"

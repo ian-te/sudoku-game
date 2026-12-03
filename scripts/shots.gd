@@ -48,6 +48,9 @@ static func run(main: Node, shot: String, args: Array) -> void:
 		"levels":
 			main.data.games[game.key] = game.to_dict()
 			main.go("levels", {"diff": 0})
+			for k in 4:
+				await main.get_tree().process_frame
+			main._screen._scroll.scroll_vertical = 0
 		"lesson":
 			main.go("lesson", {"id": "place"})
 			await main.get_tree().process_frame

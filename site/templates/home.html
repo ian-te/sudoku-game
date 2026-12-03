@@ -1,0 +1,62 @@
+<!-- The App Store page, on the web: what the listing says and shows, and the way to it. -->
+<section class="app">
+  <img class="app-icon" src="/static/icon.svg" alt="" width="128" height="128">
+  <div class="app-head">
+    <h1>{{@app_name}}</h1>
+    <p class="subtitle">{{@app_subtitle}}</p>
+    {{@store_badge}}
+  </div>
+</section>
+
+<ul class="facts">
+  <li><b>{{FACT_PRICE}}</b><span>{{FACT_PRICE_NOTE}}</span></li>
+  <li><b>{{FACT_ADS}}</b><span>{{FACT_ADS_NOTE}}</span></li>
+  <li><b>{{FACT_LANGS}}</b><span>{{FACT_LANGS_NOTE}}</span></li>
+  <li><b>{{FACT_PLATFORMS}}</b><span>{{FACT_PLATFORMS_NOTE}}</span></li>
+</ul>
+
+<section class="shots" aria-label="{{SHOTS_LABEL}}">
+  <figure><img src="/static/shots/{{@lang}}_1.webp" alt="{{SHOT_1}}" width="540" height="1174" loading="eager"><figcaption>{{SHOT_1}}</figcaption></figure>
+  <figure><img src="/static/shots/{{@lang}}_2.webp" alt="{{SHOT_2}}" width="540" height="1174" loading="eager"><figcaption>{{SHOT_2}}</figcaption></figure>
+  <figure><img src="/static/shots/{{@lang}}_3.webp" alt="{{SHOT_3}}" width="540" height="1174" loading="lazy"><figcaption>{{SHOT_3}}</figcaption></figure>
+  <figure><img src="/static/shots/{{@lang}}_4.webp" alt="{{SHOT_4}}" width="540" height="1174" loading="lazy"><figcaption>{{SHOT_4}}</figcaption></figure>
+  <figure><img src="/static/shots/{{@lang}}_5.webp" alt="{{SHOT_5}}" width="540" height="1174" loading="lazy"><figcaption>{{SHOT_5}}</figcaption></figure>
+  <figure><img src="/static/shots/{{@lang}}_6.webp" alt="{{SHOT_6}}" width="540" height="1174" loading="lazy"><figcaption>{{SHOT_6}}</figcaption></figure>
+</section>
+
+<section class="card">
+  <p class="lead">{{DESC_LEAD}}</p>
+  <p>{{DESC_1}}</p>
+  <p>{{DESC_2}}</p>
+  <p>{{DESC_3}}</p>
+</section>
+
+<section class="card">
+  <h2>{{FEAT_TITLE}}</h2>
+  <ul class="features">
+    <li><img src="/static/bulb.svg" alt="" width="44" height="44"><div><h3>{{FEAT_1_T}}</h3><p>{{FEAT_1}}</p></div></li>
+    <li><img src="/static/book.svg" alt="" width="44" height="44"><div><h3>{{FEAT_2_T}}</h3><p>{{FEAT_2}}</p></div></li>
+    <li><img src="/static/pencil.svg" alt="" width="44" height="44"><div><h3>{{FEAT_3_T}}</h3><p>{{FEAT_3}}</p></div></li>
+    <li><img src="/static/gear.svg" alt="" width="44" height="44"><div><h3>{{FEAT_4_T}}</h3><p>{{FEAT_4}}</p></div></li>
+  </ul>
+</section>
+
+<section class="card privacy-label">
+  <h2>{{PRIVACY_LABEL_TITLE}}</h2>
+  <div class="label-box">
+    <b>{{PRIVACY_LABEL_NONE}}</b>
+    <p>{{PRIVACY_LABEL_TEXT}}</p>
+  </div>
+  <p><a href="{{@root}}privacy/">{{PRIVACY_LABEL_LINK}}</a></p>
+</section>
+
+<section class="card">
+  <h2>{{INFO_TITLE}}</h2>
+  <dl class="info">
+    <dt>{{INFO_CATEGORY}}</dt><dd>{{INFO_CATEGORY_V}}</dd>
+    <dt>{{INFO_LANGUAGES}}</dt><dd>{{INFO_LANGUAGES_V}}</dd>
+    <dt>{{INFO_PRICE}}</dt><dd>{{INFO_PRICE_V}}</dd>
+    <dt>{{INFO_DEVICES}}</dt><dd>{{INFO_DEVICES_V}}</dd>
+    <dt>{{INFO_SUPPORT}}</dt><dd><a href="{{@root}}support/">{{NAV_SUPPORT}}</a></dd>
+  </dl>
+</section>

@@ -1,0 +1,266 @@
+# The website's texts: English. Both languages must have the same keys (site/build.py checks).
+# Strings may hold a little HTML; use single quotes in attributes. {{@root}} is the
+# start of this language's pages, {{@email}} the support address, {{@app_name}} the game's name.
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "NAV_SUPPORT"
+msgstr "Support"
+
+msgid "NAV_PRIVACY"
+msgstr "Privacy"
+
+msgid "FOOTER_LINE"
+msgstr "Made by an independent developer"
+
+msgid "TITLE_HOME"
+msgstr "{{@app_name}}: sudoku with no ads"
+
+msgid "DESC_HOME"
+msgstr "A sudoku with no ads, no purchases and no account. 1200 puzzles, notes, hints that explain the move."
+
+msgid "TITLE_SUPPORT"
+msgstr "{{@app_name}}: support"
+
+msgid "DESC_SUPPORT"
+msgstr "Help and contact."
+
+msgid "TITLE_PRIVACY"
+msgstr "{{@app_name}}: privacy policy"
+
+msgid "DESC_PRIVACY"
+msgstr "The game collects no personal data. Your progress stays on your device."
+
+msgid "APP_STORE_ALT"
+msgstr "Download on the App Store"
+
+msgid "FACT_PRICE"
+msgstr "Free"
+
+msgid "FACT_PRICE_NOTE"
+msgstr "no purchases"
+
+msgid "FACT_ADS"
+msgstr "No ads"
+
+msgid "FACT_ADS_NOTE"
+msgstr "and no tracking"
+
+msgid "FACT_LANGS"
+msgstr "EN · RU"
+
+msgid "FACT_LANGS_NOTE"
+msgstr "languages"
+
+msgid "FACT_PLATFORMS"
+msgstr "iPhone · iPad"
+
+msgid "FACT_PLATFORMS_NOTE"
+msgstr "and web browsers"
+
+msgid "SHOTS_LABEL"
+msgstr "Screenshots"
+
+msgid "SHOT_1"
+msgstr "The board"
+
+msgid "SHOT_2"
+msgstr "A hint explains the move"
+
+msgid "SHOT_3"
+msgstr "Any level, any time"
+
+msgid "SHOT_4"
+msgstr "Lessons on real positions"
+
+msgid "SHOT_5"
+msgstr "Notes, and a dark theme"
+
+msgid "SHOT_6"
+msgstr "A plain black-and-white look"
+
+msgid "DESC_LEAD"
+msgstr "A sudoku with no ads, no purchases and no account."
+
+msgid "DESC_1"
+msgstr "There are 1200 puzzles: 300 each of easy, medium, hard and expert. Open any of them in any order, or work through them one by one. Every puzzle has one solution and can be solved by reasoning, without guessing."
+
+msgid "DESC_2"
+msgstr "A hint usually just fills in a digit. Here it first shows where to look. If that is not enough, it explains the move: which cells matter and why the digit can only go there. The digit itself comes last."
+
+msgid "DESC_3"
+msgstr "If you have never played, short lessons go from the rules to the first techniques, and you make each move yourself."
+
+msgid "FEAT_TITLE"
+msgstr "What's in it"
+
+msgid "FEAT_1_T"
+msgstr "Hints that explain"
+
+msgid "FEAT_1"
+msgstr "Where to look, then why, then the digit. If a digit on the board is wrong, the hint says so first."
+
+msgid "FEAT_2_T"
+msgstr "Lessons"
+
+msgid "FEAT_2"
+msgstr "The rules and each technique on a real position, from the last free cell to the X-Wing."
+
+msgid "FEAT_3_T"
+msgstr "Notes"
+
+msgid "FEAT_3"
+msgstr "Small pencil digits in a cell. A digit you place correctly removes itself from the notes around it."
+
+msgid "FEAT_4_T"
+msgstr "Set up your way"
+
+msgid "FEAT_4"
+msgstr "Mistakes shown, counted to three, or not checked. Two looks, each light and dark. Three ways to draw the grid."
+
+msgid "PRIVACY_LABEL_TITLE"
+msgstr "App Privacy"
+
+msgid "PRIVACY_LABEL_NONE"
+msgstr "Data Not Collected"
+
+msgid "PRIVACY_LABEL_TEXT"
+msgstr "The developer does not collect any data from this app."
+
+msgid "PRIVACY_LABEL_LINK"
+msgstr "Read the privacy policy"
+
+msgid "INFO_TITLE"
+msgstr "Information"
+
+msgid "INFO_CATEGORY"
+msgstr "Category"
+
+msgid "INFO_CATEGORY_V"
+msgstr "Games · Puzzle"
+
+msgid "INFO_LANGUAGES"
+msgstr "Languages"
+
+msgid "INFO_LANGUAGES_V"
+msgstr "English, Russian"
+
+msgid "INFO_PRICE"
+msgstr "Price"
+
+msgid "INFO_PRICE_V"
+msgstr "Free"
+
+msgid "INFO_DEVICES"
+msgstr "Works on"
+
+msgid "INFO_DEVICES_V"
+msgstr "iPhone, iPad and web browsers"
+
+msgid "INFO_SUPPORT"
+msgstr "Help"
+
+msgid "SUP_TITLE"
+msgstr "Support"
+
+msgid "CONTACT_SOON"
+msgstr "A support email address is coming soon."
+
+msgid "CONTACT_EMAIL"
+msgstr "Write to <a href='mailto:{{@email}}'>{{@email}}</a>."
+
+msgid "SUP_WHAT_TO_SEND"
+msgstr "Tell us your device model and what happened. A screenshot helps a lot."
+
+msgid "SUP_FAQ_TITLE"
+msgstr "Questions"
+
+msgid "SUP_Q_PLAY"
+msgstr "How do I enter a digit?"
+
+msgid "SUP_A_PLAY"
+msgstr "Tap a cell, then a digit below the board. Or the other way round: tap a digit when no cell is selected, then tap cells to place it; tap the digit again to put it down. On a computer the number keys and arrows work too."
+
+msgid "SUP_Q_TOOLS"
+msgstr "How do notes work?"
+
+msgid "SUP_A_TOOLS"
+msgstr "Turn on Notes and tap digits: they go into the cell as small pencil marks. Tap the same digit again to remove one. When you place a correct digit, it leaves the notes in its row, column and box by itself."
+
+msgid "SUP_Q_STARS"
+msgstr "What do the stars mean?"
+
+msgid "SUP_A_STARS"
+msgstr "Three stars: at most one mistake or hinted digit. Two stars: up to four. A hint you only read, without letting it place the digit, costs nothing."
+
+msgid "SUP_Q_PROGRESS"
+msgstr "Where is my progress kept?"
+
+msgid "SUP_A_PROGRESS"
+msgstr "Only on your device. Updates keep it; deleting the app removes it. More in the <a href='{{@root}}privacy/'>privacy policy</a>."
+
+msgid "SUP_Q_LANG"
+msgstr "How do I change the language or the look?"
+
+msgid "SUP_A_LANG"
+msgstr "Open the settings (the gear on the home screen). The language and the theme follow your device unless you choose otherwise."
+
+msgid "PRIV_TITLE"
+msgstr "Privacy Policy"
+
+msgid "PRIV_DATE"
+msgstr "Effective 3 December 2026"
+
+msgid "PRIV_LEAD"
+msgstr "The game collects no personal data. Nothing you do in it leaves your device."
+
+msgid "PRIV_STORES_T"
+msgstr "What the game stores"
+
+msgid "PRIV_STORES"
+msgstr "Your progress and settings (solved levels, games in progress, statistics, look and language) are saved in a file on your device and are never sent anywhere. Deleting the app deletes them."
+
+msgid "PRIV_NOT_T"
+msgstr "What the game does not do"
+
+msgid "PRIV_NOT_1"
+msgstr "No accounts, sign-in or registration."
+
+msgid "PRIV_NOT_2"
+msgstr "No analytics, tracking, advertising or advertising identifiers."
+
+msgid "PRIV_NOT_3"
+msgstr "No data is shared with or sold to anyone."
+
+msgid "PRIV_NOT_4"
+msgstr "The iPhone and iPad app makes no network requests."
+
+msgid "PRIV_WEB_T"
+msgstr "The web version of the game"
+
+msgid "PRIV_WEB"
+msgstr "The browser version is served by Cloudflare. Like any web host, Cloudflare handles the technical data a browser sends with each request, such as your IP address, to deliver the game and keep it secure, and may keep short-lived logs of these requests. We do not use them to identify or follow anyone. The game itself keeps your progress only in your browser's storage."
+
+msgid "PRIV_SITE_T"
+msgstr "This website"
+
+msgid "PRIV_SITE"
+msgstr "This site is hosted on Cloudflare Pages. It uses no cookies, analytics or third-party scripts and loads nothing from other websites. If you switch the language, your choice is remembered in your browser only."
+
+msgid "PRIV_KIDS_T"
+msgstr "Children"
+
+msgid "PRIV_KIDS"
+msgstr "Because the game collects no personal data, it collects none from children either."
+
+msgid "PRIV_CHANGES_T"
+msgstr "Changes"
+
+msgid "PRIV_CHANGES"
+msgstr "If this ever changes, for example if the game starts using a service that receives data, this page will be updated before that version is released, and the date above will change."
+
+msgid "PRIV_CONTACT_T"
+msgstr "Contact"
+
+msgid "PRIV_CONTACT"
+msgstr "Questions about privacy: see the <a href='{{@root}}support/'>support page</a>."

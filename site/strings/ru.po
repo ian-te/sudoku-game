@@ -1,0 +1,266 @@
+# The website's texts: Russian. Both languages must have the same keys (site/build.py checks).
+# Strings may hold a little HTML; use single quotes in attributes. {{@root}} is the
+# start of this language's pages, {{@email}} the support address, {{@app_name}} the game's name.
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "NAV_SUPPORT"
+msgstr "Поддержка"
+
+msgid "NAV_PRIVACY"
+msgstr "Конфиденциальность"
+
+msgid "FOOTER_LINE"
+msgstr "Сделано независимым разработчиком"
+
+msgid "TITLE_HOME"
+msgstr "{{@app_name}}: судоку без рекламы"
+
+msgid "DESC_HOME"
+msgstr "Судоку без рекламы, покупок и аккаунта. 1200 головоломок, заметки, подсказки, которые объясняют ход."
+
+msgid "TITLE_SUPPORT"
+msgstr "{{@app_name}}: поддержка"
+
+msgid "DESC_SUPPORT"
+msgstr "Помощь и контакты."
+
+msgid "TITLE_PRIVACY"
+msgstr "{{@app_name}}: политика конфиденциальности"
+
+msgid "DESC_PRIVACY"
+msgstr "Игра не собирает личных данных. Прогресс хранится на вашем устройстве."
+
+msgid "APP_STORE_ALT"
+msgstr "Загрузите в App Store"
+
+msgid "FACT_PRICE"
+msgstr "Бесплатно"
+
+msgid "FACT_PRICE_NOTE"
+msgstr "без покупок"
+
+msgid "FACT_ADS"
+msgstr "Без рекламы"
+
+msgid "FACT_ADS_NOTE"
+msgstr "и без слежки"
+
+msgid "FACT_LANGS"
+msgstr "RU · EN"
+
+msgid "FACT_LANGS_NOTE"
+msgstr "языки"
+
+msgid "FACT_PLATFORMS"
+msgstr "iPhone · iPad"
+
+msgid "FACT_PLATFORMS_NOTE"
+msgstr "и в браузере"
+
+msgid "SHOTS_LABEL"
+msgstr "Снимки экрана"
+
+msgid "SHOT_1"
+msgstr "Поле"
+
+msgid "SHOT_2"
+msgstr "Подсказка объясняет ход"
+
+msgid "SHOT_3"
+msgstr "Любой уровень в любой момент"
+
+msgid "SHOT_4"
+msgstr "Уроки на настоящих позициях"
+
+msgid "SHOT_5"
+msgstr "Заметки и тёмная тема"
+
+msgid "SHOT_6"
+msgstr "Простое чёрно-белое оформление"
+
+msgid "DESC_LEAD"
+msgstr "Судоку без рекламы, покупок и аккаунта."
+
+msgid "DESC_1"
+msgstr "В игре 1200 головоломок: по 300 лёгких, средних, сложных и экспертных. Любую можно открыть сразу или идти по порядку. У каждой одно решение, и она решается рассуждением, без угадывания."
+
+msgid "DESC_2"
+msgstr "Обычно подсказка просто ставит цифру. Здесь она сначала показывает, куда смотреть. Если этого мало, объясняет ход: какие клетки важны и почему цифра может стоять только там. Саму цифру она ставит в последнюю очередь."
+
+msgid "DESC_3"
+msgstr "Если вы никогда не играли, короткие уроки проведут от правил к первым приёмам, и каждый ход вы сделаете сами."
+
+msgid "FEAT_TITLE"
+msgstr "Что внутри"
+
+msgid "FEAT_1_T"
+msgstr "Подсказки с объяснением"
+
+msgid "FEAT_1"
+msgstr "Сначала куда смотреть, потом почему, потом цифра. Если на поле есть неверная цифра, подсказка сначала скажет об этом."
+
+msgid "FEAT_2_T"
+msgstr "Уроки"
+
+msgid "FEAT_2"
+msgstr "Правила и каждый приём на настоящей позиции, от последней клетки до X-Wing."
+
+msgid "FEAT_3_T"
+msgstr "Заметки"
+
+msgid "FEAT_3"
+msgstr "Мелкие карандашные цифры в клетке. Верно поставленная цифра сама убирается из заметок рядом."
+
+msgid "FEAT_4_T"
+msgstr "Настройте под себя"
+
+msgid "FEAT_4"
+msgstr "Ошибки можно показывать, считать до трёх или не проверять. Два оформления, каждое светлое и тёмное. Три вида поля."
+
+msgid "PRIVACY_LABEL_TITLE"
+msgstr "Конфиденциальность"
+
+msgid "PRIVACY_LABEL_NONE"
+msgstr "Данные не собираются"
+
+msgid "PRIVACY_LABEL_TEXT"
+msgstr "Разработчик не собирает никаких данных из этого приложения."
+
+msgid "PRIVACY_LABEL_LINK"
+msgstr "Читать политику конфиденциальности"
+
+msgid "INFO_TITLE"
+msgstr "Информация"
+
+msgid "INFO_CATEGORY"
+msgstr "Категория"
+
+msgid "INFO_CATEGORY_V"
+msgstr "Игры · Головоломки"
+
+msgid "INFO_LANGUAGES"
+msgstr "Языки"
+
+msgid "INFO_LANGUAGES_V"
+msgstr "Русский, английский"
+
+msgid "INFO_PRICE"
+msgstr "Цена"
+
+msgid "INFO_PRICE_V"
+msgstr "Бесплатно"
+
+msgid "INFO_DEVICES"
+msgstr "Работает на"
+
+msgid "INFO_DEVICES_V"
+msgstr "iPhone, iPad и в браузере"
+
+msgid "INFO_SUPPORT"
+msgstr "Помощь"
+
+msgid "SUP_TITLE"
+msgstr "Поддержка"
+
+msgid "CONTACT_SOON"
+msgstr "Адрес поддержки скоро появится."
+
+msgid "CONTACT_EMAIL"
+msgstr "Пишите на <a href='mailto:{{@email}}'>{{@email}}</a>."
+
+msgid "SUP_WHAT_TO_SEND"
+msgstr "Укажите модель устройства и что произошло. Снимок экрана очень помогает."
+
+msgid "SUP_FAQ_TITLE"
+msgstr "Вопросы"
+
+msgid "SUP_Q_PLAY"
+msgstr "Как поставить цифру?"
+
+msgid "SUP_A_PLAY"
+msgstr "Нажмите на клетку, потом на цифру под полем. Или наоборот: нажмите на цифру, когда клетка не выбрана, и затем на клетки, куда её поставить; чтобы отпустить цифру, нажмите на неё ещё раз. На компьютере работают цифровые клавиши и стрелки."
+
+msgid "SUP_Q_TOOLS"
+msgstr "Как работают заметки?"
+
+msgid "SUP_A_TOOLS"
+msgstr "Включите «Заметки» и нажимайте цифры: они записываются в клетку мелко, как карандашом. Чтобы убрать заметку, нажмите ту же цифру ещё раз. Когда вы ставите верную цифру, она сама исчезает из заметок в своей строке, столбце и блоке."
+
+msgid "SUP_Q_STARS"
+msgstr "Что значат звёзды?"
+
+msgid "SUP_A_STARS"
+msgstr "Три звезды: не больше одной ошибки или цифры, поставленной подсказкой. Две звезды: до четырёх. Подсказка, которую вы только прочитали и не дали ей поставить цифру, ничего не стоит."
+
+msgid "SUP_Q_PROGRESS"
+msgstr "Где хранится мой прогресс?"
+
+msgid "SUP_A_PROGRESS"
+msgstr "Только на вашем устройстве. При обновлении он сохраняется, при удалении приложения пропадает. Подробнее в <a href='{{@root}}privacy/'>политике конфиденциальности</a>."
+
+msgid "SUP_Q_LANG"
+msgstr "Как сменить язык или оформление?"
+
+msgid "SUP_A_LANG"
+msgstr "Откройте настройки (шестерёнка на главном экране). Язык и тема следуют за устройством, пока вы не выберете другое."
+
+msgid "PRIV_TITLE"
+msgstr "Политика конфиденциальности"
+
+msgid "PRIV_DATE"
+msgstr "Действует с 3 декабря 2026 года"
+
+msgid "PRIV_LEAD"
+msgstr "Игра не собирает личных данных. Ничто из того, что вы в ней делаете, не покидает ваше устройство."
+
+msgid "PRIV_STORES_T"
+msgstr "Что хранит игра"
+
+msgid "PRIV_STORES"
+msgstr "Прогресс и настройки (пройденные уровни, начатые игры, статистика, оформление и язык) сохраняются в файле на вашем устройстве и никуда не отправляются. Удаление приложения удаляет и их."
+
+msgid "PRIV_NOT_T"
+msgstr "Чего игра не делает"
+
+msgid "PRIV_NOT_1"
+msgstr "Нет аккаунтов, входа и регистрации."
+
+msgid "PRIV_NOT_2"
+msgstr "Нет аналитики, слежки, рекламы и рекламных идентификаторов."
+
+msgid "PRIV_NOT_3"
+msgstr "Данные никому не передаются и не продаются."
+
+msgid "PRIV_NOT_4"
+msgstr "Приложение для iPhone и iPad не делает сетевых запросов."
+
+msgid "PRIV_WEB_T"
+msgstr "Веб-версия игры"
+
+msgid "PRIV_WEB"
+msgstr "Версию для браузера раздаёт Cloudflare. Как любой хостинг, Cloudflare обрабатывает технические данные, которые браузер отправляет с каждым запросом, например IP-адрес, чтобы доставить игру и защитить её, и может недолго хранить журналы этих запросов. Мы не используем их, чтобы кого-либо опознавать или отслеживать. Сама игра хранит прогресс только в хранилище вашего браузера."
+
+msgid "PRIV_SITE_T"
+msgstr "Этот сайт"
+
+msgid "PRIV_SITE"
+msgstr "Сайт размещён на Cloudflare Pages. На нём нет cookie, аналитики и сторонних скриптов, и он ничего не загружает с других сайтов. Если вы переключите язык, выбор запомнится только в вашем браузере."
+
+msgid "PRIV_KIDS_T"
+msgstr "Дети"
+
+msgid "PRIV_KIDS"
+msgstr "Игра не собирает личных данных, поэтому не собирает их и у детей."
+
+msgid "PRIV_CHANGES_T"
+msgstr "Изменения"
+
+msgid "PRIV_CHANGES"
+msgstr "Если это когда-нибудь изменится, например игра начнёт пользоваться сервисом, который получает данные, эта страница будет обновлена до выхода такой версии, и дата выше изменится."
+
+msgid "PRIV_CONTACT_T"
+msgstr "Контакты"
+
+msgid "PRIV_CONTACT"
+msgstr "Вопросы о конфиденциальности: см. <a href='{{@root}}support/'>страницу поддержки</a>."

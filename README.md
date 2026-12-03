@@ -98,6 +98,40 @@ in App Store Connect.
 Cloudflare Workers as `sudoku-game`; without them the job is skipped. A custom domain
 goes in `deploy/cloudflare/wrangler.jsonc`.
 
+## App Store
+
+Everything on the App Store page comes from the repository, through the App Store
+Connect API (the same `ASC_*` secrets as TestFlight):
+
+- **Texts**: `docs/store/listing.json` (name, subtitle, description, keywords, URLs per
+  language, category, copyright, notes for App Review, age rating answers).
+  `python3 tools/ci/asc_metadata.py` checks them against Apple's limits and rewrites
+  `docs/store/app-store-listing.md`; Actions > "app store metadata" sends them (mode
+  "pull" reads the page back).
+- **Screenshots**: `docs/store/screenshots/<locale>/` (iPhone, 1206x2622) and
+  `docs/store/screenshots-ipad/<locale>/` (iPad, 2048x2732), sent by the same run in
+  name order. They are made with `scripts/shots.gd` at those resolutions.
+- **Version and build**: a release run (Actions > build with "Release version" 1.0.0)
+  uploads the build, then sets the App Store version to that number and attaches the
+  build ("app store version" does the same by hand).
+- **Review**: Actions > "app store submit" sends the prepared version to App Review.
+  Release after approval is manual.
+- **Feedback**: Actions > "feedback" collects store reviews, TestFlight feedback and
+  crashes into an artifact.
+
+Set once on the website, because there is no API or the details are personal: App
+Privacy ("Data Not Collected"), the contact name, phone and email for App Review, and
+the price (free).
+
+## Website
+
+`site/` builds a small site (`python3 site/build.py <out dir>`): the store page on the
+web, support at `/support/` and the privacy policy at `/privacy/`, in English and
+Russian. The App Store's support and privacy links point at it. With the Cloudflare
+secrets CI publishes it to Cloudflare Pages as `sudoku-game` on every push to `main`.
+The support address is `SUPPORT_EMAIL` and the store link `APP_STORE_URL` in
+`site/build.py`; the name and subtitle come from `docs/store/listing.json`.
+
 ## Credits
 
 Font: Nunito (SIL Open Font License, `assets/fonts/OFL.txt`). Sounds are synthesised in
