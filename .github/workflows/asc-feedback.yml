@@ -1,0 +1,37 @@
+# Reads what players and testers have said (tools/ci/asc_feedback.py): App Store reviews,
+# TestFlight feedback with its screenshots and TestFlight crash reports, into the
+# artifact "feedback" (feedback.md to read, the screenshots and crash logs beside it).
+# Run it from the Actions tab. Needs ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8, as for
+# TestFlight.
+name: feedback
+
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "How many days back"
+        type: string
+        default: "30"
+
+jobs:
+  feedback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      DAYS: ${{ inputs.days }}
+      OUT: feedback
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the feedback
+        run: |
+          python3 -m pip install --quiet pyjwt cryptography
+          python3 tools/ci/asc_feedback.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: feedback
+          path: feedback/
+          retention-days: 30

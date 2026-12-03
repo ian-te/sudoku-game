@@ -1,0 +1,38 @@
+# Sends (or, with mode pull, reads) the App Store page's texts (docs/store/listing.json) to App Store Connect through
+# the API: name, subtitle, description, keywords, URLs per language, category, content
+# rights, copyright, release type and the notes for App Review (tools/ci/asc_metadata.py).
+# Run it from the Actions tab after changing listing.json. Needs ASC_KEY_ID,
+# ASC_ISSUER_ID and ASC_KEY_P8, as for TestFlight.
+name: app store metadata
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "push: send listing.json to App Store Connect; pull: read the page into listing.json (an artifact)"
+        type: choice
+        options: [push, pull]
+        default: push
+
+jobs:
+  metadata:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send or read the texts
+        run: |
+          python3 -m pip install --quiet pyjwt cryptography
+          python3 tools/ci/asc_metadata.py --${{ inputs.mode }}
+      - name: Keep what was read
+        if: inputs.mode == 'pull'
+        uses: actions/upload-artifact@v4
+        with:
+          name: store-state
+          path: |
+            docs/store/listing.json
+            docs/store/asc_state.json

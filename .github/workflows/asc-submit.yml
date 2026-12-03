@@ -1,0 +1,28 @@
+# Sends the iOS version being prepared to App Review (tools/ci/asc_submit.py). Run it by
+# hand from the Actions tab when the page and the build are ready. With a manual
+# release the app then waits for "Release this version" after approval.
+name: app store submit
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "The version meant, e.g. 1.0.0 (a check that it is the one on the page)"
+        type: string
+        required: true
+
+jobs:
+  submit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send to App Review
+        run: |
+          python3 -m pip install --quiet pyjwt cryptography
+          python3 tools/ci/asc_submit.py

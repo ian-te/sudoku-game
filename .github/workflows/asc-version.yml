@@ -1,0 +1,47 @@
+# Gets the App Store version ready for a release build through the App Store Connect
+# API (tools/ci/asc_version.py): sets the editable version's number, or creates the
+# version, then waits for the build to be processed and attaches it. build.yml calls
+# it after every release upload; it can also be run by hand from the Actions tab.
+# Needs the secrets ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 (as for TestFlight).
+name: app store version
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version, e.g. 1.0.0 (the release's)"
+        type: string
+        required: true
+      build:
+        description: "Build number (the run number of the build that uploaded it)"
+        type: string
+        required: true
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      build:
+        type: string
+        required: true
+
+jobs:
+  app-store-version:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      VERSION: ${{ inputs.version }}
+      BUILD: ${{ inputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip without App Store Connect secrets
+        if: env.ASC_KEY_ID == '' || env.ASC_ISSUER_ID == '' || env.ASC_KEY_P8 == ''
+        run: echo "::notice::ASC_KEY_ID / ASC_ISSUER_ID / ASC_KEY_P8 not set, skipping"
+      - name: Set the version and attach the build
+        if: env.ASC_KEY_ID != '' && env.ASC_ISSUER_ID != '' && env.ASC_KEY_P8 != ''
+        run: |
+          python3 -m pip install --quiet pyjwt cryptography
+          python3 tools/ci/asc_version.py
