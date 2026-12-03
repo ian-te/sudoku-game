@@ -168,7 +168,10 @@ def push(listing: dict) -> list:
     r = listing["review"]
     attrs = {"notes": r["notes"], "demoAccountRequired": r["demo_account_required"]}
     detail = call("GET", f"/appStoreVersions/{vid}/appStoreReviewDetail").get("data")
-    if detail:
+    if detail and not detail["attributes"].get("contactFirstName"):
+        # Apple takes no change to the notes until the contact is filled in on the website
+        print("skipped: notes for App Review (fill in the App Review contact on the website, then run again)")
+    elif detail:
         step("notes for App Review", lambda: call("PATCH", f"/appStoreReviewDetails/{detail['id']}",
              {"data": {"type": "appStoreReviewDetails", "id": detail["id"], "attributes": attrs}}))
     else:
@@ -179,12 +182,14 @@ def push(listing: dict) -> list:
 
 def sync_screenshots(call, vloc_id: str, folder: str, loc: str, display_type: str) -> None:
     """Make the language's screenshot set for display_type exactly the folder's files,
-    in name order. Left alone when it already is; otherwise emptied and uploaded anew
+    in name order. Left alone when it already is (the same names and the same bytes,
+    by MD5); otherwise emptied and uploaded anew
     (reserve, upload the parts, commit with the file's MD5), then put in order."""
     import hashlib
     import urllib.request
     files = sorted(f for f in os.listdir(folder) if f.lower().endswith((".png", ".jpg", ".jpeg")))
     want = [f"{loc}_{f}" for f in files]
+    sums = [hashlib.md5(open(os.path.join(folder, f), "rb").read()).hexdigest() for f in files]
     sets = call("GET", f"/appStoreVersionLocalizations/{vloc_id}/appScreenshotSets")["data"]
     sset = next((x for x in sets if x["attributes"]["screenshotDisplayType"] == display_type), None)
     if sset is None:
@@ -192,7 +197,7 @@ def sync_screenshots(call, vloc_id: str, folder: str, loc: str, display_type: st
                     "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": vloc_id}}}}})["data"]
     sid = sset["id"]
     have = call("GET", f"/appScreenshotSets/{sid}/appScreenshots")["data"]
-    if [x["attributes"].get("fileName") for x in have] == want:
+    if [(x["attributes"].get("fileName"), x["attributes"].get("sourceFileChecksum")) for x in have] == list(zip(want, sums)):
         print(f"  {loc}: {len(want)} screenshots already there")
         return
     for x in have:
