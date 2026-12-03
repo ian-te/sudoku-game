@@ -72,6 +72,7 @@ static func run(main: Node, shot: String, args: Array) -> void:
 				game.grid[wrong] = game.solution[wrong] % 9 + 1
 				s._on_cell(empty[3])
 			elif shot == "game_notes":
+				main.data["notes_tip"] = true   # no "notes are on" banner over the board
 				s._on_notes()
 				s._on_digit(game.solution[empty[4]])
 			elif shot == "game_hint":
