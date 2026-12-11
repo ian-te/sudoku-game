@@ -7,7 +7,10 @@ API (environment as for asc_version.py):
     or the log; the notes come from docs/store/listing.json;
   - the price: free, if no price is set yet;
   - availability: every country and region, and new ones as Apple adds them, if none
-    is set yet.
+    is set yet; the ones named in EXCLUDE (territory codes, e.g. "CHN") are turned off.
+    China mainland asks the account's owner for declarations of its own (App Compliance:
+    Security Assessment, AI Generated Content) that have no API; until they are answered
+    on the website, a version of an app sold there cannot be sent for review.
 
 Each part reports what it found and did; one that fails does not stop the others.
 App Privacy has no API and stays a job for the website.
@@ -83,16 +86,24 @@ def price(app: str) -> None:
 
 
 def availability(app: str) -> None:
+    exclude = [x.strip().upper() for x in os.environ.get("EXCLUDE", "").split(",") if x.strip()]
     try:
         av = call("GET", f"/apps/{app}/appAvailabilityV2")["data"]
-        some = call("GET", f"/../v2/appAvailabilities/{av['id']}/territoryAvailabilities", query={"limit": "200"})["data"]
+        some = call("GET", f"/../v2/appAvailabilities/{av['id']}/territoryAvailabilities", query={"limit": "200", "include": "territory"})["data"]
+        for t in some:
+            code = ((t.get("relationships", {}).get("territory") or {}).get("data") or {}).get("id")
+            if code in exclude and t["attributes"].get("available"):
+                call("PATCH", f"/territoryAvailabilities/{t['id']}", {"data": {"type": "territoryAvailabilities", "id": t["id"],
+                     "attributes": {"available": False}}})
+                t["attributes"]["available"] = False
+                print(f"availability: {code} turned off")
         on = sum(1 for t in some if t["attributes"].get("available"))
-        print(f"availability: already set, {on} of {len(some)} countries and regions on")
+        print(f"availability: {on} of {len(some)} countries and regions on")
         return
     except ApiError as e:
         if " 404 " not in str(e):
             raise
-    terr = [t["id"] for t in call("GET", "/territories", query={"limit": "200"})["data"]]
+    terr = [t["id"] for t in call("GET", "/territories", query={"limit": "200"})["data"] if t["id"] not in exclude]
     call("POST", "/../v2/appAvailabilities", {
         "data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": True}, "relationships": {
             "app": {"data": {"type": "apps", "id": app}},
