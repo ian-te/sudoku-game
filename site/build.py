@@ -23,7 +23,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 
 ## The support mailbox. Empty: the support page says an address is coming soon.
-SUPPORT_EMAIL = ""
+SUPPORT_EMAIL = "squeeze.game.support@gmail.com"
 ## The game on the App Store (no country in it: Apple opens the visitor's own store).
 ## Empty until the game is there: the pages then show no badge and no store link.
 APP_STORE_URL = ""

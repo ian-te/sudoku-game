@@ -35,7 +35,8 @@ def token() -> str:
 
 
 def call(method: str, path: str, body=None, query=None):
-    url = API + path + ("?" + urllib.parse.urlencode(query, safe="[],") if query else "")
+    # "/../v2/..." reaches the API's second version
+    url = (API.replace("/v1", "") + path[3:] if path.startswith("/../") else API + path) + ("?" + urllib.parse.urlencode(query, safe="[],") if query else "")
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, method=method, headers={
         "Authorization": "Bearer " + token(), "Content-Type": "application/json"})

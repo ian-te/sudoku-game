@@ -1,0 +1,29 @@
+# Once for a new App Store page: the App Review contact (copied from another app of
+# the account, so personal details stay out of the repository), the price (free) and
+# availability (everywhere). tools/ci/asc_setup.py; safe to run again, it leaves
+# what is already set.
+name: app store setup
+
+on:
+  workflow_dispatch:
+    inputs:
+      from_bundle:
+        description: "Copy the App Review contact from this app's page (bundle id); empty: leave the contact"
+        type: string
+        default: "xyz.iante.squeeze"
+
+jobs:
+  setup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      FROM_BUNDLE: ${{ inputs.from_bundle }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Contact, price, availability
+        run: |
+          python3 -m pip install --quiet pyjwt cryptography
+          python3 tools/ci/asc_setup.py
