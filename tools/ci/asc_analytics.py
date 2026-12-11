@@ -29,7 +29,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from asc_version import ApiError, call  # noqa: E402
 
 BUNDLE = "xyz.iante.sudoku"
-APP_ID = 6832683981
+APP_ID = 6840770881
 REPORTS = {
     "App Store Discovery and Engagement Standard": "engagement",
     "App Downloads Standard": "downloads",

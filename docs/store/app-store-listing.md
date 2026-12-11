@@ -68,7 +68,152 @@ For iPhone and iPad, in English and Russian.
 **Keywords** (100; commas, no spaces; no words from the name or subtitle)
 
 ```text
-puzzle,logic,numbers,brain,classic,offline,notes,lessons,learn,relax,calm,9x9,beginner,grid
+free,offline,classic,puzzle,number,logic,brain,beginner,easy,hard,expert,notes,learn,9x9,calm,wifi
+```
+
+**Support URL**
+
+```text
+https://sudoku-game-dyq.pages.dev/support/
+```
+
+**Marketing URL**
+
+```text
+https://sudoku-game-dyq.pages.dev/
+```
+
+**Privacy Policy URL**
+
+```text
+https://sudoku-game-dyq.pages.dev/privacy/
+```
+
+## English (U.K.)
+
+**Name** (30)
+
+```text
+Sudoku Game Blast
+```
+
+**Subtitle** (30)
+
+```text
+No ads. Hints that explain.
+```
+
+**Promotional Text** (170)
+
+```text
+1200 puzzles in four difficulties. No ads, no purchases, no account. When you are stuck, the hint shows where to look and why, and only then the digit.
+```
+
+**Description** (4000)
+
+```text
+A sudoku with no ads.
+
+No ads, no purchases, no subscription, no account. The game never goes online: your progress stays on your device.
+
+WHAT'S IN IT
+• 1200 puzzles: 300 each of easy, medium, hard and expert. Open any of them in any order, or work through them one by one.
+• Every puzzle has one solution and can be solved by reasoning. You never have to guess.
+• Difficulty depends on the techniques a puzzle needs, not on how few digits it starts with.
+• Notes. A digit you place correctly removes itself from the notes around it.
+• A random game for when you just want a fresh puzzle.
+
+HINTS THAT EXPLAIN
+A hint usually just fills in a digit. Here it first shows where to look. If that is not enough, it explains the move: which cells matter and why the digit can only go there. The digit itself comes last, and only if you ask for it.
+
+NEW TO SUDOKU
+Short lessons go from the rules to the first techniques on real positions, and you make each move yourself. Later lessons cover pairs, pointing cells and the X-Wing.
+
+SET IT UP YOUR WAY
+• Mistakes are shown and cost nothing. Or choose "three mistakes and the level starts over". Or turn checking off, as on paper.
+• Two looks, pastel and black-and-white, each in light and dark.
+• The grid as tiles, as boxes on plates, or as classic lines.
+• The time is counted quietly and can be hidden.
+
+For iPhone and iPad, in English and Russian.
+```
+
+**Keywords** (100; commas, no spaces; no words from the name or subtitle)
+
+```text
+free,offline,classic,puzzle,number,logic,brain,beginner,easy,hard,expert,notes,learn,9x9,calm,wifi
+```
+
+**Support URL**
+
+```text
+https://sudoku-game-dyq.pages.dev/support/
+```
+
+**Marketing URL**
+
+```text
+https://sudoku-game-dyq.pages.dev/
+```
+
+**Privacy Policy URL**
+
+```text
+https://sudoku-game-dyq.pages.dev/privacy/
+```
+
+## Spanish (Mexico)
+
+**Name** (30)
+
+```text
+Sudoku Game Blast
+```
+
+**Subtitle** (30)
+
+```text
+Sin anuncios. Con pistas.
+```
+
+**Promotional Text** (170)
+
+```text
+1200 sudokus en cuatro dificultades. Sin anuncios, sin compras y sin cuenta. Si te atoras, la pista te muestra dónde mirar y por qué, y solo después el número.
+```
+
+**Description** (4000)
+
+```text
+Un sudoku sin anuncios.
+
+Sin anuncios, sin compras, sin suscripción y sin cuenta. El juego nunca se conecta a internet: tu progreso se queda en tu dispositivo.
+
+QUÉ TRAE
+• 1200 sudokus: 300 fáciles, 300 medios, 300 difíciles y 300 de experto. Abre cualquiera en el orden que quieras o resuélvelos uno por uno.
+• Cada sudoku tiene una sola solución y se resuelve razonando. Nunca hay que adivinar.
+• La dificultad depende de las técnicas que hacen falta, no de cuántos números hay al empezar.
+• Notas. Un número bien puesto se borra solo de las notas de su fila, columna y caja.
+• Una partida al azar para cuando solo quieres un sudoku nuevo.
+
+PISTAS QUE EXPLICAN
+Lo normal es que una pista ponga un número y ya. Aquí primero te muestra dónde mirar. Si no basta, explica la jugada: qué casillas importan y por qué el número solo puede ir ahí. El número llega al final, y solo si lo pides.
+
+SI NUNCA HAS JUGADO
+Unas lecciones cortas van de las reglas a las primeras técnicas con posiciones reales, y cada jugada la haces tú.
+
+A TU MANERA
+• Los errores se muestran y no cuestan nada. O elige «tres errores y el nivel empieza de nuevo». O quita la comprobación, como en papel.
+• Dos estilos, pastel y blanco y negro, cada uno claro y oscuro.
+• El tiempo se cuenta en silencio y se puede ocultar.
+
+Para iPhone y iPad. Los textos del juego están en inglés y en ruso; para jugar bastan los números.
+```
+
+**Keywords** (100; commas, no spaces; no words from the name or subtitle)
+
+```text
+gratis,rompecabezas,numeros,logica,puzzles,numbers,games,relax,training,mind,lessons,tutor,daily
 ```
 
 **Support URL**

@@ -4,7 +4,7 @@ extends Control
 const SAVE_PATH := "user://save.json"
 const DIFFS := ["easy", "medium", "hard", "expert"]
 ## The game's number on the App Store: the link to its page and to "write a review".
-const APP_STORE_ID := ""
+const APP_STORE_ID := "6840770881"
 ## iOS's own rating prompt is asked for after a three-star game, from the third solved
 ## game on, at most every RATE_GAP_DAYS and RATE_MAX_ASKS times in all. iOS itself shows
 ## it three times a year at most, and never in TestFlight. The prompt is the plugin in

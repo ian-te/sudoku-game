@@ -1,0 +1,35 @@
+{
+  "_about": "Search terms whose App Store position tools/ci/aso_ranks.py tracks (Actions > aso data, every day). Keep the list short: the Search API allows about 20 calls a minute.",
+  "app_id": 6840770881,
+  "terms": {
+    "us": [
+      "sudoku",
+      "sudoku no ads",
+      "sudoku free",
+      "sudoku offline",
+      "classic sudoku",
+      "sudoku puzzle",
+      "sudoku for beginners",
+      "learn sudoku",
+      "sudoku with hints",
+      "sudoku game",
+      "number puzzle",
+      "logic puzzles",
+      "sudoku blast"
+    ],
+    "gb": [
+      "sudoku",
+      "sudoku no ads",
+      "sudoku free",
+      "classic sudoku"
+    ],
+    "ru": [
+      "судоку",
+      "судоку без рекламы",
+      "судоку бесплатно",
+      "судоку классика",
+      "судоку для начинающих",
+      "головоломки с цифрами"
+    ]
+  }
+}

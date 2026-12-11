@@ -17,20 +17,27 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 FONT = os.path.join(ROOT, "assets", "fonts", "Nunito.ttf")
-LOCALE = {"en": "en-US", "ru": "ru"}
+## store language -> (the language of the game in the screenshot, the language of the texts)
+SETS = {"en-US": ("en", "en"), "en-GB": ("en", "en"), "es-MX": ("en", "es"), "ru": ("ru", "ru")}
 
 TEXT = {
     1: {"en": ("Sudoku with no ads", "No purchases, no account"),
+        "es": ("Sudoku sin anuncios", "Sin compras ni cuenta"),
         "ru": ("Судоку без рекламы", "Без покупок и аккаунта")},
     2: {"en": ("Hints explain the move", "Where to look first, then why"),
+        "es": ("Las pistas explican la jugada", "Primero dónde mirar, luego por qué"),
         "ru": ("Подсказка объясняет ход", "Сначала куда смотреть, потом почему")},
     3: {"en": ("1200 levels, all open", "Four difficulties, 300 in each"),
+        "es": ("1200 niveles, todos abiertos", "Cuatro dificultades, 300 en cada una"),
         "ru": ("1200 уровней, все открыты", "Четыре сложности, по 300 в каждой")},
     4: {"en": ("Lessons if you are new", "From the rules to the X-Wing"),
+        "es": ("Lecciones para empezar", "De las reglas al X-Wing"),
         "ru": ("Уроки для новичков", "От правил до X-Wing")},
     5: {"en": ("Notes that tidy themselves", "And a dark theme for the evening"),
+        "es": ("Notas que se ordenan solas", "Y un tema oscuro para la noche"),
         "ru": ("Заметки убираются сами", "И тёмная тема на вечер")},
     6: {"en": ("Or plain black and white", "Light and dark, like the pastel look"),
+        "es": ("O sobrio, en blanco y negro", "Claro y oscuro, como el estilo pastel"),
         "ru": ("Или строго, чёрно-белое", "Светлое и тёмное, как и пастельное")},
 }
 # card: top colour, bottom colour, headline, line under it, decoration tiles
@@ -132,17 +139,17 @@ def main() -> None:
     raw_dir = sys.argv[1]
     made = 0
     for dev, folder in (("p", "screenshots"), ("t", "screenshots-ipad")):
-        for lang, loc in LOCALE.items():
+        for loc, (shot_lang, lang) in SETS.items():
             out = os.path.join(ROOT, "docs", "store", folder, loc)
             os.makedirs(out, exist_ok=True)
             for old in glob.glob(os.path.join(out, "*.jpg")):
                 os.remove(old)
-            for path in sorted(glob.glob(os.path.join(raw_dir, f"{dev}_{lang}_*.png"))):
-                n, name = os.path.basename(path)[len(dev) + len(lang) + 2:-4].split("_", 1)
+            for path in sorted(glob.glob(os.path.join(raw_dir, f"{dev}_{shot_lang}_*.png"))):
+                n, name = os.path.basename(path)[len(dev) + len(shot_lang) + 2:-4].split("_", 1)
                 img = card(Image.open(path), int(n), lang, dev == "t")
                 img.save(os.path.join(out, f"{n}_{name}.jpg"), quality=92)
                 made += 1
-                if dev == "p":
+                if dev == "p" and loc in ("en-US", "ru"):
                     web = os.path.join(ROOT, "site", "static", "shots")
                     os.makedirs(web, exist_ok=True)
                     img.resize((540, 1174), Image.LANCZOS).save(os.path.join(web, f"{lang}_{n}.webp"), quality=84)

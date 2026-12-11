@@ -123,6 +123,24 @@ Set once on the website, because there is no API or the details are personal: Ap
 Privacy ("Data Not Collected"), the contact name, phone and email for App Review, and
 the price (free).
 
+The store has four language pages: en-US, en-GB, es-MX and ru. The game itself is in
+English and Russian; es-MX is there for Mexico and because the US store also searches its
+keywords, which gives another hundred characters of English words. Screenshots for each
+come from `tools/store/shots.sh` (the game rendered at the store sizes) and
+`tools/store/frame.py` (device frame, headline, a line under it, per language).
+
+**Ratings.** After a three-star game, from the third solved game on and at most every 40
+days, the game asks iOS for its own rating prompt (`ios/plugins/sudoku_review`, built by
+`tools/ios/build_plugins.sh`; iOS decides whether it shows). Settings has a "Rate the
+game" button that opens the review form.
+
+**Numbers.** Actions > "aso data" runs every day and keeps, on the branch `aso-data`:
+where the game stands in App Store search for the terms in `docs/store/aso_terms.json`,
+each store's rating, and impressions, page views and downloads from App Store Connect's
+analytics. It then publishes a dashboard to Cloudflare Pages as `sudoku-aso`. Apple's
+numbers go on the dashboard only while Cloudflare Access guards that address; without
+it the page shows the public numbers (ranks and ratings) alone.
+
 ## Website
 
 `site/` builds a small site (`python3 site/build.py <out dir>`): the store page on the

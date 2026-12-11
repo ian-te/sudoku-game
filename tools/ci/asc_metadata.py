@@ -29,7 +29,7 @@ sys.path.insert(0, HERE)
 LISTING = os.path.join(HERE, "..", "..", "docs", "store", "listing.json")
 MARKDOWN = os.path.join(HERE, "..", "..", "docs", "store", "app-store-listing.md")
 LIMITS = {"name": 30, "subtitle": 30, "promotional_text": 170, "description": 4000, "keywords": 100, "whats_new": 4000}
-NAMES = {"en-US": "English (U.S.)", "ru": "Russian"}
+NAMES = {"en-US": "English (U.S.)", "en-GB": "English (U.K.)", "es-MX": "Spanish (Mexico)", "ru": "Russian"}
 
 
 def check(listing: dict) -> list:
