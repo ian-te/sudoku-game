@@ -8,18 +8,43 @@ the one meant):
      adds the version to it, and submits it.
 
 What App Store Connect finds missing on the page comes back as its error.
+
+With WITHDRAW=1 it does the opposite: takes the submission that is waiting for review
+(or in review) back, and waits until the version can be edited again.
 """
 import os
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from asc_version import ApiError, EDITABLE, call  # noqa: E402
+
+
+def withdraw(app: str) -> None:
+    subs = call("GET", "/reviewSubmissions", query={"filter[app]": app, "filter[platform]": "IOS",
+                                                    "filter[state]": "WAITING_FOR_REVIEW,IN_REVIEW,UNRESOLVED_ISSUES"})["data"]
+    if not subs:
+        sys.exit("nothing is waiting for review")
+    for s in subs:
+        call("PATCH", f"/reviewSubmissions/{s['id']}", {"data": {"type": "reviewSubmissions", "id": s["id"], "attributes": {"canceled": True}}})
+        print(f"taken back: submission {s['id']} (was {s['attributes'].get('state')})")
+    for _ in range(40):   # Apple takes a moment to hand the version back
+        versions = call("GET", f"/apps/{app}/appStoreVersions", query={"filter[platform]": "IOS", "limit": "20"})["data"]
+        editable = [v for v in versions if v["attributes"].get("appStoreState") in EDITABLE]
+        if editable:
+            print(f"version {editable[0]['attributes']['versionString']} can be edited again: {editable[0]['attributes'].get('appStoreState')}")
+            return
+        time.sleep(15)
+    sys.exit("the version is still not editable; look at the page")
 
 
 def main() -> None:
     bundle = os.environ.get("BUNDLE_ID", "xyz.iante.sudoku")
     want = os.environ.get("VERSION", "").lstrip("v")
     app = call("GET", "/apps", query={"filter[bundleId]": bundle})["data"][0]["id"]
+    if os.environ.get("WITHDRAW") == "1":
+        withdraw(app)
+        return
     versions = call("GET", f"/apps/{app}/appStoreVersions", query={"filter[platform]": "IOS", "limit": "20"})["data"]
     editable = [v for v in versions if v["attributes"].get("appStoreState") in EDITABLE]
     if not editable:

@@ -10,6 +10,10 @@ on:
         description: "The version meant, e.g. 1.0.0 (a check that it is the one on the page)"
         type: string
         required: true
+      withdraw:
+        description: "Take the submission back from review instead of sending one"
+        type: boolean
+        default: false
 
 jobs:
   submit:
@@ -20,6 +24,7 @@ jobs:
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
       VERSION: ${{ inputs.version }}
+      WITHDRAW: ${{ inputs.withdraw && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
       - name: Send to App Review
