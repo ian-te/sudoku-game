@@ -10,7 +10,7 @@ pasting by hand.
 - **Version**: x.y.z (e.g. `1.0.0`), as our builds are. A release run (Actions → build,
   "Release version") sets it and attaches the build by itself.
 - **Sign-in required**: off, the game has no accounts (the metadata run sets it).
-- **Release**: manual: you press release after approval.
+- **Release**: automatic on approval.
 - **Screenshots**: iPhone 6.1" (1206×2622) and iPad 12.9" (2048×2732), sent from
   `docs/store/` by the metadata run.
 - **Age rating**: the answers in `listing.json` (all "none": 4+), sent by the metadata run.

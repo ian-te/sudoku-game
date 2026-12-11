@@ -12,6 +12,10 @@ API (environment as for asc_version.py):
     Security Assessment, AI Generated Content) that have no API; until they are answered
     on the website, a version of an app sold there cannot be sent for review.
 
+With RELEASE set to AFTER_APPROVAL or MANUAL it also sets how the version that is being
+prepared or reviewed comes out once Apple approves it (listing.json's "release_type" is
+what the metadata run sends; this changes it on a version already sent for review).
+
 Each part reports what it found and did; one that fails does not stop the others.
 App Privacy has no API and stays a job for the website.
 """
@@ -113,10 +117,23 @@ def availability(app: str) -> None:
     print(f"availability: {len(terr)} countries and regions, and new ones as they come")
 
 
+def release(app: str, how: str) -> None:
+    live = ("READY_FOR_SALE", "READY_FOR_DISTRIBUTION", "REPLACED_WITH_NEW_VERSION", "REMOVED_FROM_SALE")
+    versions = call("GET", f"/apps/{app}/appStoreVersions", query={"filter[platform]": "IOS", "limit": "20"})["data"]
+    v = next((x for x in versions if x["attributes"].get("appStoreState") not in live), None)
+    if not v:
+        raise ApiError("no version on its way to the store")
+    call("PATCH", f"/appStoreVersions/{v['id']}", {"data": {"type": "appStoreVersions", "id": v["id"], "attributes": {"releaseType": how}}})
+    now = call("GET", f"/appStoreVersions/{v['id']}")["data"]["attributes"]
+    print(f"release: version {now['versionString']} ({now.get('appStoreState')}) is now {now.get('releaseType')}")
+
+
 def main() -> None:
     app = app_id(os.environ.get("BUNDLE_ID", "xyz.iante.sudoku"))
     failed = []
     steps = [("price", lambda: price(app)), ("availability", lambda: availability(app))]
+    if os.environ.get("RELEASE"):
+        steps.append(("release", lambda: release(app, os.environ["RELEASE"])))
     if os.environ.get("FROM_BUNDLE"):
         steps.insert(0, ("contact", lambda: contact(app, os.environ["FROM_BUNDLE"])))
     for name, fn in steps:

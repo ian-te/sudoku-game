@@ -11,7 +11,7 @@
   },
   "version": {
     "copyright": "2026 Ian Te",
-    "release_type": "MANUAL"
+    "release_type": "AFTER_APPROVAL"
   },
   "review": {
     "notes": "An offline, single-player sudoku. There is no sign-in, no account, no network use, no ads and no in-app purchases; it collects no data.\n\nAt first launch the game opens three short lessons (Skip leaves them), then level Easy 1. Any level of any difficulty can be opened from the home screen: tap a difficulty, then a number. To enter a digit, tap a cell and then a digit below the board (or a digit first, then cells). Notes turns digits into small pencil marks. Hint explains the next move step by step and places the digit at the end.\n\nSettings (the gear on the home screen) hold the look, the theme, the language and how mistakes are treated. Settings > Reset all progress (tap twice) shows the game as a new player sees it.",

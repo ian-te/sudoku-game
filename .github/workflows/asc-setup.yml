@@ -15,6 +15,11 @@ on:
         description: "Countries and regions to leave out (territory codes, commas), e.g. CHN"
         type: string
         default: ""
+      release:
+        description: "How the version comes out after approval: leave as it is, AFTER_APPROVAL (by itself) or MANUAL"
+        type: choice
+        options: ["", AFTER_APPROVAL, MANUAL]
+        default: ""
 
 jobs:
   setup:
@@ -26,6 +31,7 @@ jobs:
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
       FROM_BUNDLE: ${{ inputs.from_bundle }}
       EXCLUDE: ${{ inputs.exclude }}
+      RELEASE: ${{ inputs.release }}
     steps:
       - uses: actions/checkout@v4
       - name: Contact, price, availability
