@@ -15,7 +15,9 @@
   - the age rating answers (listing.json "age_rating", as --pull read them);
   - the screenshots, in file-name order: listing.json's "screenshot_sets" names a
     folder under docs/store/ per display type (iPhone, iPad), each with one folder
-    per language; a set that differs is replaced.
+    per language; a set that differs is replaced;
+  - likewise the app preview videos in docs/store/previews/<locale>/ (listing.json's
+    "preview_type"; "preview_poster" is the frame shown before it plays).
 Contact name and phone for App Review and screenshots are left as they are on the
 website (personal details stay out of git); App Privacy has no API and is set there
 too. Each part that fails is reported; the rest still goes.
@@ -165,6 +167,11 @@ def push(listing: dict) -> list:
             d = os.path.join(os.path.dirname(LISTING), folder, loc)
             if os.path.isdir(d) and loc in vlocs:
                 step(f"{loc} {folder}", lambda loc=loc, d=d, t=display_type: sync_screenshots(call, vlocs[loc], d, loc, t))
+    for loc in listing["locales"]:
+        d = os.path.join(os.path.dirname(LISTING), "previews", loc)
+        if os.path.isdir(d) and loc in vlocs and listing.get("preview_type"):
+            step(f"{loc} app preview", lambda loc=loc, d=d: sync_media(call, vlocs[loc], d, loc, (".mp4", ".mov"), "appPreview",
+                 "previewType", listing["preview_type"], {"previewFrameTimeCode": listing["preview_poster"]} if listing.get("preview_poster") else {}))
     r = listing["review"]
     attrs = {"notes": r["notes"], "demoAccountRequired": r["demo_account_required"]}
     detail = call("GET", f"/appStoreVersions/{vid}/appStoreReviewDetail").get("data")
@@ -181,43 +188,48 @@ def push(listing: dict) -> list:
 
 
 def sync_screenshots(call, vloc_id: str, folder: str, loc: str, display_type: str) -> None:
-    """Make the language's screenshot set for display_type exactly the folder's files,
-    in name order. Left alone when it already is (the same names and the same bytes,
-    by MD5); otherwise emptied and uploaded anew
-    (reserve, upload the parts, commit with the file's MD5), then put in order."""
+    """Make the language's screenshot set for display_type exactly the folder's files."""
+    sync_media(call, vloc_id, folder, loc, (".png", ".jpg", ".jpeg"), "appScreenshot", "screenshotDisplayType", display_type)
+
+
+def sync_media(call, vloc_id, folder, loc, exts, kind, type_key, type_value, extra=None) -> None:
+    """kind "appScreenshot" or "appPreview": make the language's set of that type exactly
+    the folder's files, in name order. Left alone when names and MD5s already match;
+    otherwise emptied and uploaded anew (reserve, upload the parts, commit with the MD5),
+    then put in order."""
     import hashlib
     import urllib.request
-    files = sorted(f for f in os.listdir(folder) if f.lower().endswith((".png", ".jpg", ".jpeg")))
-    want = [f"{loc}_{f}" for f in files]
-    sums = [hashlib.md5(open(os.path.join(folder, f), "rb").read()).hexdigest() for f in files]
-    sets = call("GET", f"/appStoreVersionLocalizations/{vloc_id}/appScreenshotSets")["data"]
-    sset = next((x for x in sets if x["attributes"]["screenshotDisplayType"] == display_type), None)
-    if sset is None:
-        sset = call("POST", "/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": display_type},
+    files = sorted(f for f in os.listdir(folder) if f.lower().endswith(exts))
+    datas = [open(os.path.join(folder, f), "rb").read() for f in files]
+    want = [(f"{loc}_{f}", hashlib.md5(b).hexdigest()) for f, b in zip(files, datas)]
+    sets_kind, set_type = kind + "Sets", kind[0].upper() + kind[1:] + "Set"
+    sets = call("GET", f"/appStoreVersionLocalizations/{vloc_id}/{sets_kind}")["data"]
+    mset = next((x for x in sets if x["attributes"][type_key] == type_value), None)
+    if mset is None:
+        mset = call("POST", f"/{sets_kind}", {"data": {"type": sets_kind, "attributes": {type_key: type_value},
                     "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": vloc_id}}}}})["data"]
-    sid = sset["id"]
-    have = call("GET", f"/appScreenshotSets/{sid}/appScreenshots")["data"]
-    if [(x["attributes"].get("fileName"), x["attributes"].get("sourceFileChecksum")) for x in have] == list(zip(want, sums)):
-        print(f"  {loc}: {len(want)} screenshots already there")
+    sid = mset["id"]
+    have = call("GET", f"/{sets_kind}/{sid}/{kind}s")["data"]
+    if [(x["attributes"].get("fileName"), x["attributes"].get("sourceFileChecksum")) for x in have] == want:
+        print(f"  {loc}: {len(want)} {kind}s already there")
         return
     for x in have:
-        call("DELETE", f"/appScreenshots/{x['id']}")
+        call("DELETE", f"/{kind}s/{x['id']}")
     ids = []
-    for f, name in zip(files, want):
-        data = open(os.path.join(folder, f), "rb").read()
-        shot = call("POST", "/appScreenshots", {"data": {"type": "appScreenshots", "attributes": {"fileName": name, "fileSize": len(data)},
-                    "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": sid}}}}})["data"]
-        for op in shot["attributes"]["uploadOperations"]:
+    for (name, md5), data in zip(want, datas):
+        item = call("POST", f"/{kind}s", {"data": {"type": f"{kind}s", "attributes": {"fileName": name, "fileSize": len(data)},
+                    "relationships": {set_type[0].lower() + set_type[1:]: {"data": {"type": sets_kind, "id": sid}}}}})["data"]
+        for op in item["attributes"]["uploadOperations"]:
             part = data[op["offset"]:op["offset"] + op["length"]]
             req = urllib.request.Request(op["url"], data=part, method=op["method"],
                                          headers={h["name"]: h["value"] for h in op.get("requestHeaders", [])})
-            urllib.request.urlopen(req, timeout=120).read()
-        call("PATCH", f"/appScreenshots/{shot['id']}", {"data": {"type": "appScreenshots", "id": shot["id"],
-             "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
-        ids.append(shot["id"])
+            urllib.request.urlopen(req, timeout=300).read()
+        call("PATCH", f"/{kind}s/{item['id']}", {"data": {"type": f"{kind}s", "id": item["id"],
+             "attributes": dict(extra or {}, uploaded=True, sourceFileChecksum=md5)}})
+        ids.append(item["id"])
         print(f"  {loc}: uploaded {name}")
-    call("PATCH", f"/appScreenshotSets/{sid}/relationships/appScreenshots",
-         {"data": [{"type": "appScreenshots", "id": i} for i in ids]})
+    call("PATCH", f"/{sets_kind}/{sid}/relationships/{kind}s",
+         {"data": [{"type": f"{kind}s", "id": i} for i in ids]})
 
 
 def pull() -> None:

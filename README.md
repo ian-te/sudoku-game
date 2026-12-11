@@ -129,6 +129,9 @@ keywords, which gives another hundred characters of English words. Screenshots f
 come from `tools/store/shots.sh` (the game rendered at the store sizes) and
 `tools/store/frame.py` (device frame, headline, a line under it, per language).
 
+The app preview video (`docs/store/previews/<locale>/preview.mp4`, 25 seconds) is the game
+played by a script and recorded with Godot's movie writer: `tools/store/video.sh en|ru`.
+
 **Ratings.** After a three-star game, from the third solved game on and at most every 40
 days, the game asks iOS for its own rating prompt (`ios/plugins/sudoku_review`, built by
 `tools/ios/build_plugins.sh`; iOS decides whether it shows). Settings has a "Rate the

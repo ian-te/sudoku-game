@@ -90,5 +90,7 @@
   "screenshot_sets": {
     "APP_IPHONE_61": "screenshots",
     "APP_IPAD_PRO_3GEN_129": "screenshots-ipad"
-  }
+  },
+  "preview_type": "IPHONE_61",
+  "preview_poster": "00:00:23:00"
 }
