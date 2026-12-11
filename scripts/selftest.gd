@@ -190,6 +190,13 @@ static func _play(main: Node) -> void:
 			s._on_digit(g.solution[i])
 	check(g.done and main.progress(1).has("3"), "finishing a level is not recorded")
 	check(not main.has_saved(g.key), "a finished game is still saved as in progress")
+	# the rating prompt: not after one game, not below three stars, not twice in a row
+	check(not main.rating_due(3, 1e9), "a rating is asked for after the first game")
+	main.data.stats["easy"] = {"won": 5}
+	check(main.rating_due(3, 1e9) and not main.rating_due(2, 1e9), "the rating prompt does not wait for a three-star game")
+	main.rating_moment(3)
+	check(int(main.data.get("rate_n", 0)) == 1 and not main.rating_due(3, Time.get_unix_time_from_system() + 86400.0), "a rating is asked for again the next day")
+	check(main.rating_due(3, Time.get_unix_time_from_system() + 41 * 86400.0), "a rating is never asked for again")
 	check(main.next_level(1) == 1, "the next level is not the first unsolved one")
 	# three mistakes in strict mode end the game
 	main.data.settings["check"] = "strict"

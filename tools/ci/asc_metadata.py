@@ -228,7 +228,7 @@ def pull() -> None:
     a = listing["app"]
     app_rec = call("GET", "/apps", query={"filter[bundleId]": a["bundle_id"]})["data"][0]
     app = app_rec["id"]
-    state = {"app": {"name": app_rec["attributes"].get("name"), "sku": app_rec["attributes"].get("sku"),
+    state = {"app": {"id": app, "name": app_rec["attributes"].get("name"), "sku": app_rec["attributes"].get("sku"),
                      "primaryLocale": app_rec["attributes"].get("primaryLocale")}}
     if app_rec["attributes"].get("contentRightsDeclaration"):
         a["content_rights"] = app_rec["attributes"]["contentRightsDeclaration"]

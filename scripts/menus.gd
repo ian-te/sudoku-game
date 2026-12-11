@@ -352,6 +352,10 @@ func _settings() -> void:
 			reset.text = T.t("set.reset.sure")
 			reset.add_theme_color_override("font_color", UI.col("err")))
 	_col.add_child(reset)
+	if main.APP_STORE_ID != "" and OS.has_feature("ios"):
+		_col.add_child(UI.spacer(6))
+		_col.add_child(UI.wrap(UI.label(T.t("rate.note"), 13, "muted", 700)))
+		_big(T.t("rate.btn"), "tile", "star", func() -> void: OS.shell_open(main.rate_url()))
 	var ver := UI.label(T.t("set.version", {"v": ProjectSettings.get_setting("application/config/version")}), 12, "muted", 700)
 	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_col.add_child(ver)

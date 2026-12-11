@@ -552,6 +552,7 @@ func _win_card() -> void:
 		buttons.append([T.t("btn.another"), "pink", func() -> void: main.start_random(game.diff)])
 	buttons.append([T.t("btn.menu"), "tile", func() -> void: main.go("home")])
 	_card(T.t("win.title"), lines, int(result.get("stars", game.stars())), buttons)
+	main.rating_moment(int(result.get("stars", 0)))
 
 
 func _show_fail() -> void:

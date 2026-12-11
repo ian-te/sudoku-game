@@ -3,6 +3,16 @@ extends Control
 
 const SAVE_PATH := "user://save.json"
 const DIFFS := ["easy", "medium", "hard", "expert"]
+## The game's number on the App Store: the link to its page and to "write a review".
+const APP_STORE_ID := ""
+## iOS's own rating prompt is asked for after a three-star game, from the third solved
+## game on, at most every RATE_GAP_DAYS and RATE_MAX_ASKS times in all. iOS itself shows
+## it three times a year at most, and never in TestFlight. The prompt is the plugin in
+## ios/plugins/sudoku_review, reached through a URL of its own.
+const RATE_ASK_URL := "sudoku-review://request"
+const RATE_MIN_WINS := 3
+const RATE_GAP_DAYS := 40
+const RATE_MAX_ASKS := 6
 const DEFAULTS := {"style": "marmalade", "board": "auto", "theme": "auto", "lang": "auto", "check": "highlight", "sound": true,
 	"haptics": true, "timer": true, "same": true}
 
@@ -111,7 +121,8 @@ func set_setting(k: String, v: Variant) -> void:
 
 func reset_progress() -> void:
 	var keep: Dictionary = data.settings
-	data = {"settings": keep, "progress": {}, "games": {}, "stats": {}, "lessons": {}, "intro": true}
+	data = {"settings": keep, "progress": {}, "games": {}, "stats": {}, "lessons": {}, "intro": true,
+		"rate_t": data.get("rate_t", 0), "rate_n": data.get("rate_n", 0)}
 	save_data()
 
 
@@ -213,6 +224,38 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if _screen and _screen.has_method("back"):
 			_screen.back()
+
+
+# ---------------------------------------------------------------- rating
+
+func rate_url() -> String:
+	return "https://apps.apple.com/app/id%s?action=write-review" % APP_STORE_ID
+
+
+func games_won() -> int:
+	var n := 0
+	for d in DIFFS:
+		if data.stats.get(d) is Dictionary:
+			n += int(data.stats[d].get("won", 0))
+	return n
+
+
+func rating_due(stars: int, now: float) -> bool:
+	if stars < 3 or games_won() < RATE_MIN_WINS or int(data.get("rate_n", 0)) >= RATE_MAX_ASKS:
+		return false
+	return now - float(data.get("rate_t", 0)) >= RATE_GAP_DAYS * 86400.0
+
+
+## Called when the card of a solved game is up.
+func rating_moment(stars: int) -> void:
+	var now := Time.get_unix_time_from_system()
+	if not rating_due(stars, now):
+		return
+	data["rate_t"] = int(now)
+	data["rate_n"] = int(data.get("rate_n", 0)) + 1
+	save_data()
+	if OS.has_feature("ios"):
+		get_tree().create_timer(1.6).timeout.connect(func() -> void: OS.shell_open(RATE_ASK_URL))
 
 
 # ---------------------------------------------------------------- levels and progress

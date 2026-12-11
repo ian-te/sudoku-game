@@ -1,0 +1,79 @@
+# The numbers behind the ASO dashboard, every day, kept on the branch aso-data:
+#   ranks/<date>.json  where the game shows up in App Store search for
+#                      docs/store/aso_terms.json (tools/ci/aso_ranks.py, public Search API)
+#   ratings.json       each store's rating count and average, by day
+#   analytics.json     impressions, page views and downloads by day and source
+#                      (tools/ci/asc_analytics.py; needs ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8)
+# The run's summary page shows the day's ranks. Run by hand from the Actions tab too.
+# Then the dashboard (tools/aso_dash: a fixed page reading the day's CSVs) goes to
+# Cloudflare Pages, project sudoku-aso (CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID).
+# Apple's impressions and downloads go on it only while Cloudflare Access guards the
+# site: both sudoku-aso.pages.dev and its deployment addresses (*.sudoku-aso.pages.dev)
+# must send a visitor to the Access login, which the step checks before every deploy.
+name: aso data
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: aso-data
+
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: The data so far
+        run: |
+          if git fetch --depth=1 origin aso-data; then
+            git worktree add data FETCH_HEAD
+          else
+            git worktree add --detach data && git -C data checkout --orphan aso-data && git -C data rm -rfq .
+          fi
+      - name: Search ranks
+        run: |
+          mkdir -p data/ranks
+          python3 tools/ci/aso_ranks.py "data/ranks/$(date -u +%F).json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Ratings and App Store analytics
+        run: |
+          python3 -m pip install --quiet pyjwt cryptography
+          python3 tools/ci/asc_analytics.py data
+      - name: Keep it
+        run: |
+          cd data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "ASO data $(date -u +%F) [skip ci]" || exit 0
+          for i in 1 2 3; do git push origin HEAD:aso-data && break; sleep 5; done
+      - name: Dashboard to Cloudflare Pages
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        env:
+          PROJECT: sudoku-aso
+          WRANGLER: npx --yes wrangler@4.158.0
+        run: |
+          guarded() {   # does this address send a visitor to the Cloudflare Access login?
+            curl -s -o /dev/null -w '%{redirect_url}' "$1" | grep -q 'cloudflareaccess.com/'
+          }
+          if guarded "https://$PROJECT.pages.dev/data/meta.json" && guarded "https://main.$PROJECT.pages.dev/data/meta.json"; then
+            python3 tools/aso_dash/build.py data build/aso
+          else
+            echo "::warning::$PROJECT.pages.dev is not behind Cloudflare Access: Apple's numbers left off the dashboard"
+            python3 tools/aso_dash/build.py data build/aso --no-analytics
+          fi
+          if ! $WRANGLER pages project list 2>/dev/null | grep -qw "$PROJECT"; then
+            $WRANGLER pages project create "$PROJECT" --production-branch main
+          fi
+          $WRANGLER pages deploy build/aso --project-name "$PROJECT" --branch main --commit-dirty=true
+          echo "Dashboard: https://$PROJECT.pages.dev" >> "$GITHUB_STEP_SUMMARY"

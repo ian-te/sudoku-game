@@ -35,6 +35,8 @@ const S := {
 	"set.same": ["Highlight equal digits", "Подсвечивать одинаковые цифры"],
 	"on": ["On", "Вкл"], "off": ["Off", "Выкл"],
 	"set.reset": ["Reset all progress", "Сбросить весь прогресс"], "set.reset.sure": ["Tap again to erase everything", "Нажми ещё раз, чтобы стереть всё"],
+	"rate.note": ["No ads, no purchases, no tracking. If you like the game, a rating helps other people find it.", "Без рекламы, покупок и слежки. Если игра нравится, оценка поможет другим её найти."],
+	"rate.btn": ["Rate the game", "Оценить игру"],
 	"set.version": ["Version {v}", "Версия {v}"],
 	"stats.solved": ["Solved", "Решено"], "stats.best": ["Best time", "Лучшее время"], "stats.avg": ["Average time", "Среднее время"],
 	"stats.clean": ["Without mistakes or hints", "Без ошибок и подсказок"],

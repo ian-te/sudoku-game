@@ -233,10 +233,13 @@ jobs:
           # as the build number
           tools/ci/set_version.sh
           grep -E '^application/(short_version|version)=' export_presets.cfg
+          # the game's own plugins (the rating prompt): Godot links one only if its library is there
+          tools/ios/build_plugins.sh
           "$GODOT" --headless --path . --import >/dev/null 2>&1 || true
           mkdir -p build/ios
           "$GODOT" --headless --path . --export-release "iOS" build/ios/sudoku.ipa
           test -d build/ios/sudoku.xcodeproj
+          grep -q sudoku_review build/ios/sudoku.xcodeproj/project.pbxproj || { echo "::error::the rating plugin was not linked"; exit 1; }
 
       # Every fresh runner gets a new Apple Development certificate from automatic
       # signing; they pile up to Apple's limit and the archive fails. Revoke those

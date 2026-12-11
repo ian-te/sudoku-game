@@ -66,6 +66,9 @@ say "Team ID: $TEAM"
 sed -i '' "s/^application\/app_store_team_id=.*/application\/app_store_team_id=\"$TEAM\"/" "$ROOT/export_presets.cfg"
 
 # --- export the Xcode project -------------------------------------------------
+say "Building the game's iOS plugins (the rating prompt)"
+"$ROOT/tools/ios/build_plugins.sh"
+
 say "Exporting the Xcode project"
 rm -rf "$OUT" && mkdir -p "$OUT"
 "$GODOT" --headless --path "$ROOT" --import >/dev/null 2>&1 || true

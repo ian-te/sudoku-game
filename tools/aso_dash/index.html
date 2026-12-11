@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sudoku · ASO</title>
+<style>
+:root {
+  --bg: #f6f8f9; --card: #ffffff; --ink: #14202b; --muted: #5d6b78; --line: #e3e8ec;
+  --accent: #1492ac; --good: #1f8a4c; --bad: #c0392b; --grid: #edf1f4;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0f1418; --card: #171e24; --ink: #e8eef2; --muted: #93a1ad; --line: #26313a;
+          --accent: #4ac8da; --good: #4cc27e; --bad: #ef6b5b; --grid: #1f282f; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
+header h1 { margin: 0; font-size: 22px; }
+header p { margin: 4px 0 0; color: var(--muted); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 20px 0; }
+.tile, section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.tile { padding: 14px 16px; }
+.tile .k { color: var(--muted); font-size: 13px; }
+.tile .v { font-size: 28px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.tile .s { color: var(--muted); font-size: 13px; margin-top: 2px; }
+section { padding: 16px; margin-top: 16px; }
+section h2 { margin: 0 0 4px; font-size: 17px; }
+section .hint { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
+.tabs button { border: 1px solid var(--line); background: transparent; color: var(--ink);
+  border-radius: 999px; padding: 5px 12px; font: inherit; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart text { fill: var(--muted); font-size: 11px; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg);
+  font-size: 12px; padding: 6px 8px; border-radius: 8px; white-space: nowrap; display: none; z-index: 2; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; font-size: 13px; }
+td.n, th.n { text-align: right; }
+td.lead { white-space: normal; min-width: 180px; color: var(--muted); }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: 0; }
+.up { color: var(--good); } .down { color: var(--bad); } .flat { color: var(--muted); }
+.empty { color: var(--muted); padding: 8px 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--muted); margin-top: 8px; }
+footer { color: var(--muted); font-size: 12px; margin-top: 24px; }
+a { color: var(--accent); }
+@media (max-width: 600px) {
+  .wide-only { display: none; }
+  .tile .v { font-size: 24px; }
+  th, td { padding: 7px 5px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Sudoku в App Store</h1>
+    <p id="updated">Загрузка…</p>
+  </header>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section id="ranks">
+    <h2>Место в поиске</h2>
+    <p class="hint">Где игра в выдаче App Store по каждому слову. Чем выше линия, тем лучше; «—» значит не в первых 200.</p>
+    <div class="tabs" id="country-tabs" role="tablist"></div>
+    <div class="chart" id="rank-chart"></div>
+    <div class="scroll"><table id="rank-table"></table></div>
+  </section>
+
+  <section id="traffic">
+    <h2>Показы и загрузки</h2>
+    <p class="hint">Из отчётов App Store Connect: первые загрузки по дням и откуда пришли.</p>
+    <div id="traffic-body"></div>
+  </section>
+
+  <section id="ratings">
+    <h2>Оценки по странам</h2>
+    <p class="hint">Число оценок и средняя в каждом магазине.</p>
+    <div class="scroll"><table id="ratings-table"></table></div>
+  </section>
+
+  <footer>Обновляется каждое утро: GitHub Actions «aso data» собирает данные и выкладывает эту страницу. Данные: <a href="data/ranks.csv">ranks.csv</a>, <a href="data/ratings.csv">ratings.csv</a>, <a href="data/analytics.csv">analytics.csv</a>.</footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var COUNTRIES = { us: "США", gb: "Великобритания", ru: "Россия", ca: "Канада", au: "Австралия",
+                    de: "Германия", kz: "Казахстан", mx: "Мексика" };
+  var PALETTE = ["#1492ac", "#e07a2e", "#7a5cc7", "#2f9e5b", "#d1477a", "#8a6d1f", "#3b6fd1",
+                 "#b0413e", "#5a8f9e", "#9b59b6", "#c49a1a", "#4f7d3a", "#7d7d7d", "#2b8cbe"];
+  var MONTHS = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+
+  function parseCSV(text) {
+    var rows = [], row = [], cell = "", q = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (q) {
+        if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+        else if (c === '"') q = false;
+        else cell += c;
+      } else if (c === '"') q = true;
+      else if (c === ",") { row.push(cell); cell = ""; }
+      else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+      else if (c !== "\r") cell += c;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    var head = rows.shift() || [];
+    return rows.filter(function (r) { return r.length === head.length; }).map(function (r) {
+      var o = {}; head.forEach(function (h, j) { o[h] = r[j]; }); return o;
+    });
+  }
+  function load(name) {
+    return fetch("data/" + name, { cache: "no-store" }).then(function (r) {
+      return r.ok ? r.text() : "";
+    }).then(parseCSV).catch(function () { return []; });
+  }
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    for (var k in attrs || {}) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function svg(tag, attrs) {
+    var e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (var k in attrs || {}) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  function day(d) { var p = d.split("-"); return +p[2] + " " + MONTHS[+p[1] - 1]; }
+  function num(v) { return v === "" || v == null ? null : +v; }
+  function fmt(n) { return n == null ? "—" : n.toLocaleString("ru-RU"); }
+  function addDays(d, n) { var t = new Date(d + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
+
+  Promise.all([load("ranks.csv"), load("ratings.csv"), load("analytics.csv"),
+               fetch("data/meta.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })])
+    .then(function (res) { draw(res[0], res[1], res[2], res[3]); });
+
+  function draw(ranks, ratings, traffic, meta) {
+    ranks.forEach(function (r) { r.rank = num(r.rank); r.results = num(r.results); });
+    var dates = Array.from(new Set(ranks.map(function (r) { return r.date; }))).sort();
+    var last = dates[dates.length - 1];
+    var when = meta.updated ? new Date(meta.updated) : null;
+    document.getElementById("updated").textContent = last
+      ? "Замер на " + day(last) + (when ? ", обновлено " + when.toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short" }) : "")
+      : "Данных пока нет: первый сбор ещё не прошёл.";
+
+    // baseline for "за неделю": the last measurement at least 7 days back, else the first one
+    var weekAgo = addDays(last || "2000-01-01", -7);
+    var base = dates.filter(function (d) { return d <= weekAgo; }).pop() || dates[0];
+
+    // ---- tiles
+    var today = ranks.filter(function (r) { return r.date === last; });
+    var ranked = today.filter(function (r) { return r.rank != null; });
+    var top10 = ranked.filter(function (r) { return r.rank <= 10; }).length;
+    var best = ranked.slice().sort(function (a, b) { return a.rank - b.rank; })[0];
+    var rLast = ratings.reduce(function (m, r) { return r.date > m ? r.date : m; }, "");
+    var rToday = ratings.filter(function (r) { return r.date === rLast; });
+    var rCount = rToday.reduce(function (s, r) { return s + (+r.count || 0); }, 0);
+    var rAvg = rCount ? rToday.reduce(function (s, r) { return s + (+r.count || 0) * (+r.average || 0); }, 0) / rCount : 0;
+    var firsts = traffic.filter(function (r) { return r.report === "downloads" && /first/i.test(r.event); });
+    var tDates = Array.from(new Set(traffic.map(function (r) { return r.date; }))).sort();
+    var tLast = tDates[tDates.length - 1];
+    var week = tLast ? firsts.filter(function (r) { return r.date > addDays(tLast, -7); }) : [];
+    var dl7 = week.reduce(function (s, r) { return s + (+r.count || 0); }, 0);
+
+    var tiles = document.getElementById("tiles");
+    function tile(k, v, s) {
+      var t = el("div", { class: "tile" });
+      t.appendChild(el("div", { class: "k" }, k));
+      t.appendChild(el("div", { class: "v" }, v));
+      if (s) t.appendChild(el("div", { class: "s" }, s));
+      tiles.appendChild(t);
+    }
+    tile("Слов в топ-10", last ? String(top10) : "—", "из " + today.length + " отслеживаемых");
+    tile("Лучшее место", best ? "#" + best.rank : "—", best ? "«" + best.term + "», " + (COUNTRIES[best.country] || best.country) : "");
+    tile("Оценок всего", fmt(rCount), rCount ? "в среднем " + rAvg.toFixed(1).replace(".", ",") + " ★" : "пока ни одной");
+    tile("Загрузки за 7 дней", meta.analytics === false ? "скрыто" : (tLast ? fmt(dl7) : "—"),
+         meta.analytics === false ? "до включения входа" : (tLast ? "первые загрузки" : "ждём отчёты Apple"));
+
+    // ---- ranks by country
+    var countries = Array.from(new Set(ranks.map(function (r) { return r.country; })));
+    var order = ["us", "gb", "ru"];
+    countries.sort(function (a, b) {
+      var ia = order.indexOf(a), ib = order.indexOf(b);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+    });
+    var tabs = document.getElementById("country-tabs");
+    var current = countries[0];
+    countries.forEach(function (c) {
+      var b = el("button", { role: "tab", "aria-selected": String(c === current) }, COUNTRIES[c] || c.toUpperCase());
+      b.addEventListener("click", function () {
+        current = c;
+        Array.prototype.forEach.call(tabs.children, function (x) { x.setAttribute("aria-selected", String(x === b)); });
+        drawCountry();
+      });
+      tabs.appendChild(b);
+    });
+    var resizeTimer;
+    window.addEventListener("resize", function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(drawCountry, 150); });
+    drawCountry();
+
+    function drawCountry() {
+      var rows = ranks.filter(function (r) { return r.country === current; });
+      var terms = Array.from(new Set(rows.map(function (r) { return r.term; })));
+      var at = {};
+      rows.forEach(function (r) { at[r.term + "|" + r.date] = r; });
+      // ranked terms first, best first; then the rest
+      terms.sort(function (a, b) {
+        var ra = (at[a + "|" + last] || {}).rank, rb = (at[b + "|" + last] || {}).rank;
+        if (ra == null && rb == null) return a.localeCompare(b);
+        if (ra == null) return 1;
+        if (rb == null) return -1;
+        return ra - rb;
+      });
+      var color = {};
+      terms.forEach(function (t, i) { color[t] = PALETTE[i % PALETTE.length]; });
+      rankChart(rows, terms, color);
+      rankTable(terms, at, color);
+    }
+
+    function rankChart(rows, terms, color) {
+      var box = document.getElementById("rank-chart");
+      box.textContent = "";
+      if (!dates.length) { box.appendChild(el("div", { class: "empty" }, "Нет данных.")); return; }
+      var W = box.clientWidth || 600, H = Math.max(260, Math.min(340, W * 0.5));
+      var m = { l: 34, r: 12, t: 10, b: 24 };
+      var maxRank = Math.max(10, rows.reduce(function (s, r) { return r.rank != null && r.rank > s ? r.rank : s; }, 0));
+      var ticks = [1, 3, 10, 30, 100, 200].filter(function (t) { return t <= maxRank * 1.2; });
+      var top = Math.log(1), bot = Math.log(Math.max(maxRank * 1.2, 12));
+      function y(r) { return m.t + (Math.log(r) - top) / (bot - top) * (H - m.t - m.b); }
+      var n = dates.length;
+      function x(d) { var i = dates.indexOf(d); return n === 1 ? (m.l + W - m.r) / 2 : m.l + i / (n - 1) * (W - m.l - m.r); }
+      var s = svg("svg", { viewBox: "0 0 " + W + " " + H, height: H, role: "img", "aria-label": "Место в поиске по дням" });
+      ticks.forEach(function (t) {
+        s.appendChild(svg("line", { x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), stroke: "var(--grid)" }));
+        var lab = svg("text", { x: m.l - 6, y: y(t) + 4, "text-anchor": "end" }); lab.textContent = "#" + t; s.appendChild(lab);
+      });
+      var step = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((W - m.l - m.r) / 70))));
+      dates.forEach(function (d, i) {
+        if (i % step && i !== n - 1) return;
+        var lab = svg("text", { x: x(d), y: H - 6, "text-anchor": n === 1 ? "middle" : (i === 0 ? "start" : (i === n - 1 ? "end" : "middle")) });
+        lab.textContent = day(d); s.appendChild(lab);
+      });
+      var pts = [];
+      terms.slice().reverse().forEach(function (t) {
+        var seg = [], segs = [];
+        dates.forEach(function (d) {
+          var r = rows.find(function (q) { return q.term === t && q.date === d; });
+          if (r && r.rank != null) { seg.push([x(d), y(r.rank)]); pts.push({ x: x(d), y: y(r.rank), t: t, d: d, rank: r.rank }); }
+          else if (seg.length) { segs.push(seg); seg = []; }
+        });
+        if (seg.length) segs.push(seg);
+        segs.forEach(function (sg) {
+          if (sg.length > 1) s.appendChild(svg("polyline", { points: sg.map(function (p) { return p.join(","); }).join(" "),
+            fill: "none", stroke: color[t], "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+          sg.forEach(function (p) { s.appendChild(svg("circle", { cx: p[0], cy: p[1], r: n > 30 ? 2 : 3.5, fill: color[t] })); });
+        });
+      });
+      box.appendChild(s);
+      var tip = el("div", { class: "tip" });
+      box.appendChild(tip);
+      s.addEventListener("pointermove", function (ev) {
+        var b = s.getBoundingClientRect(), k = W / b.width;
+        var px = (ev.clientX - b.left) * k, py = (ev.clientY - b.top) * k;
+        var near = null, dist = 1e9;
+        pts.forEach(function (p) { var dd = Math.hypot(p.x - px, p.y - py); if (dd < dist) { dist = dd; near = p; } });
+        if (!near || dist > 40) { tip.style.display = "none"; return; }
+        tip.textContent = "«" + near.t + "»: #" + near.rank + ", " + day(near.d);
+        tip.style.display = "block";
+        var left = near.x / k + 10, w = tip.offsetWidth;
+        if (left + w > b.width) left = near.x / k - w - 10;
+        tip.style.left = Math.max(0, left) + "px";
+        tip.style.top = Math.max(0, near.y / k - 34) + "px";
+      });
+      s.addEventListener("pointerleave", function () { tip.style.display = "none"; });
+    }
+
+    function rankTable(terms, at, color) {
+      var t = document.getElementById("rank-table");
+      t.textContent = "";
+      var h = el("tr");
+      ["Слово", "Место", (base && base !== last ? "С " + day(base) : "Изменение"), "Приложений", "Первое место в выдаче"].forEach(function (x, i) {
+        h.appendChild(el("th", { class: (i && i < 4 ? "n" : "") + (i >= 3 ? " wide-only" : "") }, x));
+      });
+      t.appendChild(el("thead")).appendChild(h);
+      var tb = el("tbody");
+      terms.forEach(function (term) {
+        var now = at[term + "|" + last] || {}, was = at[term + "|" + base] || {};
+        var tr = el("tr");
+        var td = el("td"); var sw = el("span", { class: "sw" }); sw.style.background = color[term];
+        td.appendChild(sw); td.appendChild(document.createTextNode(term)); tr.appendChild(td);
+        tr.appendChild(el("td", { class: "n" }, now.rank != null ? "#" + now.rank : "—"));
+        var dTd = el("td", { class: "n" });
+        if (base === last || !was.date) { dTd.textContent = ""; }
+        else if (now.rank != null && was.rank != null) {
+          var dlt = was.rank - now.rank;
+          dTd.textContent = dlt > 0 ? "▲ " + dlt : (dlt < 0 ? "▼ " + (-dlt) : "=");
+          dTd.className = "n " + (dlt > 0 ? "up" : dlt < 0 ? "down" : "flat");
+        } else if (now.rank != null) { dTd.textContent = "новое"; dTd.className = "n up"; }
+        else if (was.rank != null) { dTd.textContent = "выпало"; dTd.className = "n down"; }
+        tr.appendChild(dTd);
+        tr.appendChild(el("td", { class: "n wide-only" }, fmt(now.results)));
+        tr.appendChild(el("td", { class: "lead wide-only" }, now.leader ? now.leader + (now.leader_ratings ? " (" + fmt(+now.leader_ratings) + " оценок)" : "") : ""));
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb);
+    }
+
+    // ---- traffic
+    var body = document.getElementById("traffic-body");
+    if (meta.analytics === false) {
+      body.appendChild(el("div", { class: "empty" }, "Скрыто, пока страница открыта всем: включите вход через Cloudflare Access."));
+    } else if (!tDates.length) {
+      body.appendChild(el("div", { class: "empty" }, "Apple ещё готовит первые отчёты: обычно они приходят через день-два после запроса."));
+    } else {
+      var lastN = tDates.slice(-30);
+      function sum(rep, re, d) {
+        return traffic.filter(function (r) { return r.report === rep && re.test(r.event) && (!d || r.date === d); })
+          .reduce(function (s, r) { return s + (+r.count || 0); }, 0);
+      }
+      var recent = lastN.slice(-7);
+      var imp = 0, pv = 0, dl = 0;
+      recent.forEach(function (d) { imp += sum("engagement", /impression/i, d); pv += sum("engagement", /page view/i, d); dl += sum("downloads", /first/i, d); });
+      var funnel = el("p", { class: "hint" });
+      funnel.textContent = "За 7 дней: показов " + fmt(imp) + ", просмотров страницы " + fmt(pv) + ", первых загрузок " + fmt(dl) +
+        (pv ? " (конверсия страницы " + Math.round(dl / pv * 100) + "%)" : "") + ".";
+      body.appendChild(funnel);
+      var sources = Array.from(new Set(firsts.map(function (r) { return r.source; })));
+      var col = {}; sources.forEach(function (s, i) { col[s] = PALETTE[i % PALETTE.length]; });
+      var W = body.clientWidth || 600, H = 200, m = { l: 34, r: 8, t: 8, b: 24 };
+      var tot = lastN.map(function (d) { return firsts.filter(function (r) { return r.date === d; }).reduce(function (s, r) { return s + (+r.count || 0); }, 0); });
+      var max = Math.max(1, Math.max.apply(null, tot));
+      var bw = (W - m.l - m.r) / lastN.length;
+      var s = svg("svg", { viewBox: "0 0 " + W + " " + H, height: H, role: "img", "aria-label": "Первые загрузки по дням" });
+      [0, max].forEach(function (v) {
+        var yy = H - m.b - v / max * (H - m.t - m.b);
+        s.appendChild(svg("line", { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: "var(--grid)" }));
+        var lab = svg("text", { x: m.l - 6, y: yy + 4, "text-anchor": "end" }); lab.textContent = v; s.appendChild(lab);
+      });
+      lastN.forEach(function (d, i) {
+        var y0 = H - m.b;
+        sources.forEach(function (src) {
+          var v = firsts.filter(function (r) { return r.date === d && r.source === src; }).reduce(function (a, r) { return a + (+r.count || 0); }, 0);
+          if (!v) return;
+          var h = v / max * (H - m.t - m.b);
+          var rect = svg("rect", { x: m.l + i * bw + 1, y: y0 - h, width: Math.max(1, bw - 2), height: h, fill: col[src], rx: 2 });
+          var title = svg("title"); title.textContent = day(d) + ": " + src + " " + v; rect.appendChild(title);
+          s.appendChild(rect); y0 -= h;
+        });
+        if (i % Math.ceil(lastN.length / 6) === 0 || i === lastN.length - 1) {
+          var lab = svg("text", { x: m.l + (i + 0.5) * bw, y: H - 6, "text-anchor": "middle" }); lab.textContent = day(d); s.appendChild(lab);
+        }
+      });
+      var c = el("div", { class: "chart" }); c.appendChild(s); body.appendChild(c);
+      var lg = el("div", { class: "legend" });
+      sources.forEach(function (src) { var sp = el("span"); var sw = el("span", { class: "sw" }); sw.style.background = col[src];
+        sp.appendChild(sw); sp.appendChild(document.createTextNode(src)); lg.appendChild(sp); });
+      body.appendChild(lg);
+    }
+
+    // ---- ratings
+    var rt = document.getElementById("ratings-table");
+    var rh = el("tr");
+    ["Магазин", "Оценок", "Средняя", "Версия"].forEach(function (x, i) { rh.appendChild(el("th", { class: (i === 1 || i === 2 ? "n" : "") + (i === 3 ? " wide-only" : "") }, x)); });
+    rt.appendChild(el("thead")).appendChild(rh);
+    var rb = el("tbody");
+    rToday.sort(function (a, b) { return (+b.count || 0) - (+a.count || 0) || a.country.localeCompare(b.country); }).forEach(function (r) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, COUNTRIES[r.country] || r.country.toUpperCase()));
+      tr.appendChild(el("td", { class: "n" }, fmt(+r.count || 0)));
+      tr.appendChild(el("td", { class: "n" }, +r.count ? (+r.average).toFixed(1).replace(".", ",") + " ★" : "—"));
+      tr.appendChild(el("td", { class: "wide-only" }, r.version || ""));
+      rb.appendChild(tr);
+    });
+    rt.appendChild(rb);
+  }
+})();
+</script>
+</body>
+</html>
